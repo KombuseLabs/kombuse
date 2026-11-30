@@ -1,0 +1,32 @@
+{
+  "format": "microvm-spec/1",
+  "machine": { "cpus": 2, "memory_mib": 2048 },
+  "root": {
+    "image": {
+      "image": {
+        "path": "/var/cache/microvm/images/rust.squashfs",
+        "version": "rust-1.92",
+        "sha256": "3ebad82cdbf4e756fe72d7dd5c21f3d8ca6cb4525b693270533c5baf6e1dd048"
+      }
+    }
+  },
+  "command": {
+    "argv": ["cargo", "test", "--offline"],
+    "env": { "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/job/home" },
+    "cwd": "/job/tree",
+    "user": { "uid": 1000, "gid": 1000 },
+    "timeout_ms": 600000
+  },
+  "tree": {
+    "input": {
+      "source": "/opt/work/example",
+      "sha256": "790b6e2eb8c70dd16b901c897e0f6ef7593bc24c9a78ff9b6e0a0ad5e45b164d"
+    },
+    "output": true
+  },
+  "ways_out": {
+    "ports": [
+      { "guest": 8080, "to": { "unix": "/run/user/1000/model.sock" } }
+    ]
+  }
+}

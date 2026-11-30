@@ -1,0 +1,60 @@
+{
+  "format": "room-environment-resolved/1",
+  "plan": {
+    "containerEnv": {
+      "CARGO_TERM_COLOR": "always",
+      "RUST_BACKTRACE": "full"
+    },
+    "forwardPorts": [
+      8080
+    ],
+    "image": "registry.example/rust:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "Project",
+    "overrideCommand": true,
+    "postCreateCommands": [
+      {
+        "kind": "shell",
+        "value": "echo global"
+      }
+    ],
+    "postStartCommands": [
+      {
+        "kind": "argv",
+        "value": [
+          "cargo",
+          "--version"
+        ]
+      }
+    ],
+    "remoteUser": "1000",
+    "shutdownAction": "none",
+    "unappliedCustomizations": {
+      "vscode": {
+        "extensions": [
+          "child"
+        ]
+      }
+    },
+    "updateRemoteUserUid": false,
+    "userEnvProbe": "none",
+    "waitFor": "postCreateCommand",
+    "workspaceFolder": "/workspace"
+  },
+  "reference": "project:.devcontainer/devcontainer.json",
+  "source_revision": "5dcf33873de9dcf13c5f4dcf4889b1e0b1460c1c0fb6838dd35e3f0b0f5e7bf0",
+  "sources": [
+    {
+      "identity": "global:rust/devcontainer.json",
+      "text": "// shared base\n{\n  \"name\": \"Rust\",\n  \"image\": \"registry.example/rust:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"containerEnv\": {\"RUST_BACKTRACE\": \"1\",},\n  \"postCreateCommand\": \"echo global\",\n}\n"
+    },
+    {
+      "identity": "project:.devcontainer/layers/project.json",
+      "text": "{\"containerEnv\": {\"CARGO_TERM_COLOR\": \"always\"}, \"forwardPorts\": [8080]}\n"
+    },
+    {
+      "identity": "project:.devcontainer/devcontainer.json",
+      "text": "{\n  /* project entry */\n  \"name\": \"Project\",\n  \"customizations\": {\"kai\": {\"version\": 1, \"extends\": [\"global:rust\", \"./layers/project.json\"]}, \"vscode\": {\"extensions\": [\"child\"]}},\n  \"containerEnv\": {\"RUST_BACKTRACE\": \"full\"},\n  \"postStartCommand\": [\"cargo\", \"--version\"]\n}\n"
+    }
+  ],
+  "support_profile": "room-devcontainer/1"
+}

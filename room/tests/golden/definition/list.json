@@ -1,0 +1,36 @@
+{
+  "diagnostics": [],
+  "entries": [
+    {
+      "error": {
+        "chain": [
+          "project:.devcontainer/broken/devcontainer.json"
+        ],
+        "code": "syntax",
+        "column": 2,
+        "line": 1,
+        "message": "key must be a string at line 1 column 2",
+        "source": "project:.devcontainer/broken/devcontainer.json"
+      },
+      "name": "project:.devcontainer/broken/devcontainer.json",
+      "reference": "project:.devcontainer/broken/devcontainer.json",
+      "scope": "project",
+      "status": "invalid"
+    },
+    {
+      "name": "Project",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "scope": "project",
+      "source_revision": "5dcf33873de9dcf13c5f4dcf4889b1e0b1460c1c0fb6838dd35e3f0b0f5e7bf0",
+      "status": "valid"
+    },
+    {
+      "name": "Rust",
+      "reference": "global:rust",
+      "scope": "global",
+      "source_revision": "1c0ddc71959846f4d5dd0cd58c02193e7cd769302d002ddfa3c28ccf1d1f221c",
+      "status": "valid"
+    }
+  ],
+  "format": "room-environment-list/1"
+}

@@ -1,0 +1,33 @@
+[package]
+name = "kombuse-microvm-guest"
+version = "0.1.2"
+edition = "2024"
+rust-version = "1.92"
+description = "The guest side of microvm: the job and status a run passes to its init (microvm-guest/1), and the init itself, PID 1 of every microVM"
+license = "MIT"
+repository = "https://github.com/KombuseLabs/kombuse"
+
+# The init. `microvm build init` builds it for the guest's musl target
+# (x86_64 or aarch64), statically linked.
+# Published as kombuse-microvm-guest; the crate keeps its name, `microvm_guest`.
+[lib]
+name = "microvm_guest"
+
+[[bin]]
+name = "microvm-init"
+path = "src/bin/microvm-init/main.rs"
+
+[dependencies]
+# What std does not offer PID 1: mount, umount, reboot, kill of a process
+# group, waitpid on any child, and chroot and setuid between fork and exec.
+libc = "0.2"
+# job.json and status.json.
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+# A test's own job drive, removed when it ends.
+tempfile = "3"
+
+[lints]
+workspace = true

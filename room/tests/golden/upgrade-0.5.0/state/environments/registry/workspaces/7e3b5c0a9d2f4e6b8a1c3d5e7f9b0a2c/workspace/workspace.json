@@ -1,0 +1,250 @@
+{
+  "format": "microvm-workspace/1",
+  "creation_sha256": "e9bdeb834c00d944d9941b4c36f3b983029711f25943cc1a59e892832b990d6b",
+  "profile": {
+    "runtime": {
+      "backend": "libkrun",
+      "setup": {
+        "format": "microvm-setup/1",
+        "libkrun": {
+          "library": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/lib/libkrun.dylib",
+            "sha256": "44c3aa939e5f391412bdc488f7436f752e6797caa040e8a43ebf416af262c5a7"
+          },
+          "kernel": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/guest/Image",
+            "sha256": "0a6cf0409aa037a0d1c062740aa3277b0886dcceed1bb81a5c055ee5f084cb41"
+          },
+          "initramfs": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/guest/initramfs.cpio",
+            "sha256": "bbf8c2b655c4d78181b0875a5ecd5c75e8ca36b5ca236cd72da3dff3826f8b7b"
+          },
+          "worker": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/libexec/microvm-krun-worker",
+            "sha256": "9461c985ba8ca573c554d7d3897392b1b1c1ed7b8dae5ca1f0f16ddb45406565"
+          },
+          "fence": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/bin/fence"
+        },
+        "e2fsprogs": {
+          "mke2fs": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/bin/mke2fs",
+            "sha256": "8470b6b0f3efa4bc768e93683f7da4166444cdd23f3441738902b72965265e66"
+          },
+          "e2fsck": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/bin/e2fsck",
+            "sha256": "a3998bb011d996543645b998788ca4683ace16633446bbfeebfbef0eb9d56e2a"
+          },
+          "debugfs": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/bin/debugfs",
+            "sha256": "833365299576164e1c7a43e8370281e01833fd26c6d92d3366d65a9315de354d"
+          },
+          "resize2fs": {
+            "path": "/fixture/state/runtime/42269ec7bdc858cee9133034c9627655fb494a91681229de0ed460e4c47d04e8/bin/resize2fs",
+            "sha256": "5c8acab60b89d59187895f62bd0ad0859a0ab14eb79d950a830791ba8a51446f"
+          }
+        },
+        "mksquashfs": {
+          "path": "/usr/bin/mksquashfs",
+          "sha256": "41c82ab9270c08f5716b7143f264151d2895d153ce3c224d2d3d9269a75bc3ff"
+        }
+      }
+    },
+    "session": {
+      "format": "microvm-spec/1",
+      "machine": {
+        "cpus": 2,
+        "memory_mib": 2048
+      },
+      "root": {
+        "image": {
+          "image": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/image/6dbf91dec784eb7b99ad574660a862f2ee2025a986f43916f61e628f3fe671b6.sqfs",
+            "version": "environment sha256:6dbf91dec784eb7b99ad574660a862f2ee2025a986f43916f61e628f3fe671b6",
+            "sha256": "bb948586b046a48fd48cb7652a5583ddc82e07e60b3bf2e2b636443b12b16ee1"
+          },
+          "layers": [
+            {
+              "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/access.sqfs",
+              "sha256": "40791cc5a07e665fc7ab46047fc2d36d383d3207927875c451f1a900fef447ee"
+            },
+            {
+              "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/editor.sqfs",
+              "sha256": "52f48a92a916585470148d18ac7e3a09696b422d5124e816379bfd696250bc9f"
+            }
+          ]
+        }
+      },
+      "command": {
+        "argv": [
+          "/bin/sh",
+          "/job/bootstrap.sh"
+        ],
+        "env": {
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        "cwd": "/workspace",
+        "home": "root",
+        "timeout_ms": 28800000
+      },
+      "files": [
+        {
+          "guest_path": "/job/bashrc.sh",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/bashrc.sh",
+            "sha256": "717ac302dc589e2c4e6b3525971e8da4509644c8803cf504623cdd2c4d465740"
+          }
+        },
+        {
+          "guest_path": "/job/bootstrap.sh",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/bootstrap.sh",
+            "sha256": "0292c3c66e0a3aefcaf8407bd9d2ea45cf9a3ad32b46ee2063111f375dcee1c7"
+          }
+        },
+        {
+          "guest_path": "/job/client-key.pub",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/client-key.pub",
+            "sha256": "ac32fb5b357509eaa8b4f1b6fcc2f476d702ac7fcbd46b1f205001f48e1eab60"
+          }
+        },
+        {
+          "guest_path": "/job/host-key",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/host-key",
+            "sha256": "e9c5bce622037bdbed02332dd3122ffb3a6b45df839afe6510ba16489f8ebb0e"
+          }
+        },
+        {
+          "guest_path": "/job/login.sh",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/login.sh",
+            "sha256": "145f078cf7ea029eda3b12b0a6dbec61e3495cd0d22535c25342c0a0e91e7e4e"
+          }
+        },
+        {
+          "guest_path": "/job/setup.sh",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/setup.sh",
+            "sha256": "c064a8aae4562571c9cce085b956661c64159b71841b1cb19f067bdf09cffc28"
+          }
+        },
+        {
+          "guest_path": "/job/sshd_config",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/sshd_config",
+            "sha256": "0d44be5eb3fa4434b0f434ed843c6558006e1e01aebe6c7d4ba01133f0a327c5"
+          }
+        },
+        {
+          "guest_path": "/job/user-env.sh",
+          "artifact": {
+            "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/inputs/user-env.sh",
+            "sha256": "f0f16924f90d85b514116d6b1912b010761689ce27171c51007bb21612089a77"
+          }
+        }
+      ]
+    },
+    "import": {
+      "argv": [
+        "/bin/true"
+      ],
+      "cwd": "/workspace",
+      "user": {
+        "uid": 1000,
+        "gid": 1000
+      },
+      "home": "root",
+      "timeout_ms": 30000
+    },
+    "project_path": "/workspace",
+    "exclude": [
+      ".git",
+      ".ssh",
+      ".aws",
+      ".azure",
+      ".gnupg",
+      ".kube",
+      ".config",
+      ".codex",
+      ".claude",
+      "node_modules",
+      "target",
+      "dist",
+      "build",
+      ".next",
+      ".cache",
+      ".venv",
+      "venv",
+      "__pycache__",
+      ".npmrc",
+      ".netrc",
+      "credentials",
+      "credentials.json",
+      "secrets.json",
+      ".env",
+      ".env.*",
+      "*.pem",
+      "*.key",
+      "id_rsa*",
+      "id_ed25519*"
+    ],
+    "incoming_ports": [
+      8080
+    ],
+    "readiness": {
+      "port": 2222,
+      "prefix": "SSH-2.0-",
+      "timeout_ms": 300000
+    },
+    "maintenance_ms": 300000,
+    "base_layers": 0
+  },
+  "head": {
+    "path": "/fixture/state/environments/registry/workspaces/7e3b5c0a9d2f4e6b8a1c3d5e7f9b0a2c/workspace/states/d6ccef771c72bcda8f66e4f19f90eaf01cf5a6fe3f550b87b129cbb66eba3865.ext4",
+    "sha256": "d6ccef771c72bcda8f66e4f19f90eaf01cf5a6fe3f550b87b129cbb66eba3865"
+  },
+  "revision": 7,
+  "generation": 1,
+  "phase": "stopped",
+  "error": null,
+  "receipts": {
+    "create": {
+      "request": {
+        "id": "create",
+        "expected_revision": 0
+      },
+      "action": "create",
+      "revision": 2,
+      "generation": 0,
+      "phase": "stopped",
+      "head": "8e53e70fc5e327f5f6b8d1ace374db5bd30388242b1941e7011394904bd46c8b",
+      "error": null
+    },
+    "start-1": {
+      "request": {
+        "id": "start-1",
+        "expected_revision": 2
+      },
+      "action": "start",
+      "revision": 4,
+      "generation": 1,
+      "phase": "ready",
+      "head": "8e53e70fc5e327f5f6b8d1ace374db5bd30388242b1941e7011394904bd46c8b",
+      "error": null
+    },
+    "stop-1": {
+      "request": {
+        "id": "stop-1",
+        "expected_revision": 4
+      },
+      "action": "stop",
+      "revision": 7,
+      "generation": 1,
+      "phase": "stopped",
+      "head": "d6ccef771c72bcda8f66e4f19f90eaf01cf5a6fe3f550b87b129cbb66eba3865",
+      "error": null
+    }
+  },
+  "pending": {}
+}

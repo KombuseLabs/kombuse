@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check workspace formatting
+        run: cargo fmt --all -- --check
+      - name: Test workspace members (all features)
+        run: cargo test --workspace --all-features
+      - name: Test diagrams (no default features)
+        run: cargo test -p kombuse-diagrams --no-default-features
+      - name: Clippy workspace members
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Check microvm formatting
+        run: cargo fmt --manifest-path microvm/Cargo.toml --all -- --check
+      - name: Test microvm (all features)
+        run: cargo test --locked --manifest-path microvm/Cargo.toml --workspace --all-features
+      - name: Test microvm (no default features)
+        run: cargo test --locked --manifest-path microvm/Cargo.toml --workspace --no-default-features
+      - name: Clippy microvm
+        run: cargo clippy --locked --manifest-path microvm/Cargo.toml --workspace --all-targets --all-features -- -D warnings
+      - name: Check room formatting
+        run: cargo fmt --manifest-path room/Cargo.toml --all -- --check
+      - name: Test room (all features)
+        run: cargo test --locked --manifest-path room/Cargo.toml --all-features
+      - name: Test room (no default features)
+        run: cargo test --locked --manifest-path room/Cargo.toml --no-default-features
+      - name: Clippy room (all features)
+        run: cargo clippy --locked --manifest-path room/Cargo.toml --all-targets --all-features -- -D warnings
+      - name: Clippy room (no default features)
+        run: cargo clippy --locked --manifest-path room/Cargo.toml --all-targets --no-default-features -- -D warnings
+      - name: Test room access helper
+        run: python3 -m unittest room/tools/test_access.py
+      - name: Install Tauri Linux build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Check tauron formatting
+        run: cargo fmt --manifest-path tauron/Cargo.toml --all -- --check
+      - name: Test tauron (all features)
+        run: cargo test --locked --manifest-path tauron/Cargo.toml --all-features
+      - name: Test tauron (no default features)
+        run: cargo test --locked --manifest-path tauron/Cargo.toml --no-default-features
+      - name: Clippy tauron
+        run: cargo clippy --locked --manifest-path tauron/Cargo.toml --all-targets --all-features -- -D warnings

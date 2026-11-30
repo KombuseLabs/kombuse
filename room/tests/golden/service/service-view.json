@@ -1,0 +1,159 @@
+{
+  "active": [],
+  "catalog_configured": false,
+  "catalog_url": null,
+  "clones": [],
+  "configured": true,
+  "copies": [
+    {
+      "definition_changed": false,
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "definition_missing": false,
+      "error": null,
+      "generation": 0,
+      "name": "Project",
+      "pending": false,
+      "phase": "prepared",
+      "project_id": "<project>",
+      "project_label": "project",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b",
+      "workspace_id": "11111111111111111111111111111111"
+    },
+    {
+      "definition_changed": true,
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "definition_missing": false,
+      "error": null,
+      "generation": 0,
+      "name": "Project",
+      "pending": false,
+      "phase": "prepared",
+      "project_id": "<project>",
+      "project_label": "project",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "workspace_id": "22222222222222222222222222222222"
+    },
+    {
+      "definition_changed": false,
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "definition_missing": false,
+      "error": "Preparation was interrupted.",
+      "generation": 0,
+      "name": "Project",
+      "pending": false,
+      "phase": "failed",
+      "project_id": "<project>",
+      "project_label": "project",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b",
+      "workspace_id": "33333333333333333333333333333333"
+    }
+  ],
+  "diagnostics": [],
+  "entries": [
+    {
+      "definition_id": "<definition project:.devcontainer/broken/devcontainer.json>",
+      "error": {
+        "chain": [
+          "project:.devcontainer/broken/devcontainer.json"
+        ],
+        "code": "syntax",
+        "column": 2,
+        "line": 1,
+        "message": "key must be a string at line 1 column 2",
+        "source": "project:.devcontainer/broken/devcontainer.json"
+      },
+      "name": "project:.devcontainer/broken/devcontainer.json",
+      "reference": "project:.devcontainer/broken/devcontainer.json",
+      "scope": "project",
+      "status": "invalid"
+    },
+    {
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "name": "Project",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "scope": "project",
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b",
+      "status": "valid"
+    },
+    {
+      "definition_id": "<definition global:base>",
+      "name": "Base",
+      "reference": "global:base",
+      "scope": "global",
+      "source_revision": "b33d3b447c5beb3e9b08d02d9591b4e5f47bb26207694e01071b048cdf4a7999",
+      "status": "valid"
+    },
+    {
+      "definition_id": "<definition builtin:default>",
+      "name": "Default (Debian bookworm, git, build tools)",
+      "reference": "builtin:default",
+      "scope": "builtin",
+      "source_revision": "d45fa68334bde62e14d2af8ab968f2c3ac0e69a32df5f0ec02a291d312016b04",
+      "status": "valid"
+    }
+  ],
+  "offers": [],
+  "profile": "Linux x86_64 / libkrun",
+  "projects": [
+    {
+      "available": true,
+      "label": "project",
+      "project_id": "<project>"
+    }
+  ],
+  "runtime": "microvm-workspace",
+  "selected_project": "<project>",
+  "selection": {
+    "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+    "reference": "project:.devcontainer/devcontainer.json"
+  },
+  "selection_missing": false,
+  "support_profile": "room-devcontainer/1",
+  "workspaces": [
+    {
+      "definition_changed": false,
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "definition_missing": false,
+      "error": null,
+      "generation": 0,
+      "name": "Project",
+      "phase": "prepared",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b",
+      "workspace_id": "11111111111111111111111111111111"
+    },
+    {
+      "definition_changed": true,
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "definition_missing": false,
+      "error": null,
+      "generation": 0,
+      "name": "Project",
+      "phase": "prepared",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "workspace_id": "22222222222222222222222222222222"
+    },
+    {
+      "definition_changed": false,
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "definition_missing": false,
+      "error": "Preparation was interrupted.",
+      "generation": 0,
+      "name": "Project",
+      "phase": "failed",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b",
+      "workspace_id": "33333333333333333333333333333333"
+    }
+  ]
+}

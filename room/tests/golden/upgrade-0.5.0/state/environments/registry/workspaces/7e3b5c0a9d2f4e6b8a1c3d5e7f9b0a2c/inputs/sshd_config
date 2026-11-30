@@ -1,0 +1,25 @@
+Port 2222
+ListenAddress 127.0.0.1
+HostKey /job/host-key
+PidFile /tmp/sshd.pid
+AuthorizedKeysFile /job/client-key.pub
+StrictModes yes
+UsePAM no
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AuthenticationMethods publickey
+AllowUsers kai
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:* localhost:*
+AllowStreamLocalForwarding local
+PermitUserEnvironment no
+PermitUserRC no
+MaxSessions 16
+MaxStartups 16
+Subsystem sftp internal-sftp
+LogLevel ERROR

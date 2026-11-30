@@ -1,0 +1,166 @@
+[package]
+name = "kombuse-microvm"
+version = "0.8.1"
+edition = "2024"
+rust-version = "1.92"
+description = "One command in a fresh microVM, on Firecracker or libkrun, chosen explicitly behind one interface: pinned artefacts, a tree in and out, the command's streams and status, and nothing kept between runs"
+license = "MIT"
+repository = "https://github.com/KombuseLabs/kombuse"
+readme = "README.md"
+keywords = ["microvm", "firecracker", "libkrun", "kvm", "sandbox"]
+categories = ["virtualization", "os::linux-apis", "command-line-utilities"]
+# The binary is named by its [[bin]] table and needs the feature `cli`.
+autobins = false
+
+# Published as kombuse-microvm; the crate keeps its name, `microvm`.
+[lib]
+name = "microvm"
+
+# `cargo install kombuse-microvm --features cli`
+[[bin]]
+name = "microvm"
+path = "src/bin/microvm/main.rs"
+required-features = ["cli"]
+# Its documentation is `--help`; as rustdoc output it would take the
+# library's place.
+doc = false
+
+[package.metadata.docs.rs]
+features = ["backends", "image", "workspace", "fake", "conformance"]
+
+[features]
+# The interface, specs, results, pinned files and trees only.
+default = []
+# A backend that boots nothing, for tests of callers.
+fake = ["dep:tokio", "tokio/macros", "tokio/time"]
+# The checks every backend must pass, for a backend's own tests.
+conformance = ["dep:tokio", "tokio/macros", "tokio/time"]
+# `microvm::egress`: `fence proxy` as a VM's way out.
+egress = ["dep:tokio", "tokio/fs", "tokio/io-util", "tokio/process", "tokio/rt", "tokio/time"]
+# `microvm::drive`: the job drive both backends share.
+drive = ["dep:microvm-guest", "dep:tokio", "tokio/process", "tokio/rt", "tokio/sync"]
+# `microvm::firecracker`: the Firecracker backend, its downloads and checks.
+firecracker = ["drive", "egress", "dep:microvm-guest", "dep:reqwest", "dep:rustls", "dep:tokio", "tokio/fs", "tokio/io-util", "tokio/macros", "tokio/net", "tokio/process", "tokio/rt", "tokio/time"]
+# `microvm::libkrun`: the libkrun backend and its confined worker.
+libkrun = ["drive", "egress", "dep:microvm-guest", "dep:microvm-krun-worker", "dep:tokio", "tokio/io-util", "tokio/macros", "tokio/net", "tokio/process", "tokio/rt", "tokio/sync", "tokio/time"]
+# `microvm::backends`: either backend, chosen at run time.
+backends = ["firecracker", "libkrun"]
+# `microvm::image`: root file systems from recipes.
+image = ["dep:tokio", "tokio/io-util", "tokio/macros", "tokio/process", "tokio/rt"]
+# `microvm::workspace`: persistent workspaces.
+workspace = ["backends", "dep:anyhow", "dep:tokio", "tokio/net", "tokio/io-util", "tokio/sync", "tokio/time", "tokio/macros"]
+# The command `microvm`.
+cli = ["backends", "image", "workspace", "dep:anyhow", "dep:clap", "dep:describe", "tokio/rt", "tokio/time", "tokio/net", "tokio/signal"]
+
+[dependencies]
+# Descriptor-relative opens (openat, O_NOFOLLOW) and directory streams: a
+# tree is walked without following a link; prctl and dup2 for the backends;
+# file locks of the workspace registry.
+libc = "0.2"
+# Artefacts, trees and their records are read from and written as JSON by
+# the callers; this crate only derives.
+serde = { version = "1.0", features = ["derive"] }
+# SHA-256 of artefacts and of a tree's files.
+sha2 = "0.10"
+# result.json, written by every backend.
+serde_json = "1.0"
+# The crate's error type, and those of the egress and the images.
+thiserror = "2"
+# The async parts. A program starts the runtime; the library never does.
+tokio = { version = "1", optional = true }
+# job.json and status.json shared with the guest init, and the ports' frames.
+microvm-guest = { package = "kombuse-microvm-guest", path = "guest", version = "0.1.2", optional = true }
+# The libkrun worker's configuration, microvm-krun-worker/1.
+microvm-krun-worker = { package = "kombuse-microvm-krun-worker", path = "worker", version = "0.2.1", optional = true }
+# Downloads of the pinned Firecracker and kernel. HTTP/1 only; TLS through
+# rustls with ring as its crypto provider rather than aws-lc, a C build.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"], optional = true }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"], optional = true }
+# Errors with their context: the workspaces and the command line.
+anyhow = { version = "1", optional = true }
+clap = { version = "4", features = ["derive"], optional = true }
+# The command answers `describe --json` with its command line (describe/1).
+describe = { package = "kombuse-describe", path = "../describe", version = "0.1.0", optional = true }
+
+[dev-dependencies]
+# The async tests: the fake, the conformance suite, the backends' stand-ins.
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "time"] }
+# A test's own directory, removed when it ends.
+tempfile = "3"
+# A local HTTP server that stands in for the release hosts: no network in
+# tests.
+wiremock = "0.6.5"
+
+[[test]]
+name = "cli_run"
+required-features = ["cli"]
+[[test]]
+name = "drive_capacity"
+required-features = ["drive"]
+[[test]]
+name = "egress"
+required-features = ["egress"]
+[[test]]
+name = "egress_fence"
+required-features = ["egress"]
+[[test]]
+name = "firecracker_doctor"
+required-features = ["firecracker"]
+[[test]]
+name = "firecracker_fetch"
+required-features = ["firecracker"]
+[[test]]
+name = "firecracker_stand_in"
+required-features = ["firecracker"]
+[[test]]
+name = "firecracker_vm"
+required-features = ["firecracker", "conformance"]
+[[test]]
+name = "image_build"
+required-features = ["image", "firecracker"]
+[[test]]
+name = "image_cache"
+required-features = ["image"]
+[[test]]
+name = "libkrun_stand_in"
+required-features = ["libkrun"]
+[[test]]
+name = "libkrun_vm"
+required-features = ["libkrun", "conformance"]
+[[test]]
+name = "workspace_vm"
+required-features = ["workspace"]
+
+[profile.release]
+lto = "thin"
+
+# Images and layers are hashed whole, gigabytes at a time: SHA-256 is
+# optimized in a debug build too, or a test run takes minutes.
+[profile.dev.package.sha2]
+opt-level = 3
+
+# microvm builds by itself, with its own Cargo.lock and target/: it shares
+# nothing heavy with the workspace members at the root. The guest init and
+# the libkrun worker are packages of their own: each is built as a small
+# program of its own (the init statically for musl).
+[workspace]
+members = [".", "guest", "worker"]
+# `cargo test --manifest-path microvm/Cargo.toml`, as CI runs it, tests
+# every package, not only this one.
+default-members = [".", "guest", "worker"]
+
+# Every crate of this workspace takes these with `[lints] workspace = true`.
+[workspace.lints.rust]
+# Whatever a crate makes public says what it is.
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+# Only the command line prints; the libraries return records.
+print_stdout = "warn"
+print_stderr = "warn"
+dbg_macro = "warn"
+# A todo!() is a body not written yet; it is never committed.
+todo = "deny"
+
+[lints]
+workspace = true

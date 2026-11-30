@@ -1,0 +1,117 @@
+# room keeps environments for persistent microVM workspaces: definitions read
+# from devcontainer.json text, the project import, the preparation, the
+# service and the catalog client, as modules behind features, and the
+# command `room` (feature `cli`). It builds by itself, with its own
+# Cargo.lock and target/, like microvm, which it uses by path.
+[package]
+name = "kombuse-room"
+version = "0.15.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository = "https://github.com/KombuseLabs/kombuse"
+description = "Environments for persistent microVM workspaces: definitions from devcontainer.json text, their preparation into images and SSH access, the environment service and a catalog client"
+readme = "README.md"
+keywords = ["devcontainer", "microvm", "workspace", "environment", "ssh"]
+categories = ["development-tools", "virtualization"]
+# The binary is named by its [[bin]] table and needs the feature `cli`.
+autobins = false
+
+# Published as kombuse-room; the crate keeps its name, `room`.
+[lib]
+name = "room"
+
+# `cargo install kombuse-room --features cli`
+[[bin]]
+name = "room"
+path = "src/bin/room/main.rs"
+required-features = ["cli"]
+# Its documentation is `--help`; as rustdoc output it would take the
+# library's place.
+doc = false
+
+[package.metadata.docs.rs]
+features = ["service", "clone"]
+
+[features]
+# The definitions only (`room::definition`).
+default = []
+# `room::rpc`: strict, bounded JSON frames over a private Unix socket.
+rpc = ["dep:libc"]
+# `room::import`: the bounded saved-project import.
+import = ["rpc", "dep:ignore"]
+# `room::catalog`: the client of a text environment catalog.
+catalog = ["dep:anyhow", "dep:reqwest", "dep:rustls"]
+# `room::prepare`: preparation and the workspace lifecycle on microvm.
+prepare = ["import", "dep:anyhow", "dep:microvm", "microvm/workspace", "microvm/image", "dep:tokio", "tokio/process", "tokio/net", "tokio/io-util", "tokio/time", "tokio/rt", "tokio/macros", "tokio/io-std"]
+# `room::clone`: a public GitHub repository cloned in a microVM.
+clone = ["prepare"]
+# `room::service`: the environment service.
+service = ["prepare", "clone", "catalog", "rpc", "tokio/rt"]
+# The command `room`.
+cli = ["service", "clone", "dep:clap", "dep:describe", "tokio/rt", "tokio/macros", "tokio/signal", "tokio/process", "tokio/net", "tokio/time", "tokio/io-util"]
+
+[dependencies]
+# Typed records and duplicate-key-rejecting JSON deserialization.
+serde = { version = "1.0", features = ["derive"] }
+# JSON grammar after position-preserving JSONC comment/trailing-comma
+# removal; envelopes, prepared records and the service's answers.
+serde_json = "1.0.154"
+# The source revision, export, import and catalog digests (SHA-256, hex).
+sha2 = "0.10"
+# Peer credentials, descriptor-relative no-follow opens, setsid, poll, flock.
+libc = { version = "0.2", optional = true }
+# Contextual errors.
+anyhow = { version = "1.0.104", optional = true }
+# The catalog over HTTP without redirects, system proxy lookup or a C crypto
+# build: rustls with ring, HTTP/1 only.
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider"], optional = true }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"], optional = true }
+# The run, its backends, image preparation and the persistent workspace.
+microvm = { package = "kombuse-microvm", path = "../microvm", version = "0.8.0", optional = true }
+# Subprocesses (docker, ssh-keygen, mksquashfs), the detached owner, the
+# relay and the service's jobs. The program starts the runtime.
+tokio = { version = "1.54.1", optional = true }
+# The command line, which answers `describe --json` (describe/1).
+clap = { version = "4", features = ["derive"], optional = true }
+describe = { package = "kombuse-describe", path = "../describe", version = "0.1.0", optional = true }
+# A directory's import leaves out what its .gitignore files and
+# .git/info/exclude ignore, with git's own pattern semantics (ripgrep's
+# matcher) rather than a second implementation of them.
+ignore = { version = "0.4.34", optional = true }
+
+[dev-dependencies]
+# Each test's files live in a directory of its own, removed after it.
+tempfile = "3"
+# The offline catalog server.
+wiremock = "0.6.5"
+tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread"] }
+
+[[test]]
+name = "import_compat"
+required-features = ["import"]
+
+[lints]
+workspace = true
+
+[workspace]
+members = ["."]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.92"
+license = "MIT"
+
+# Every crate of this workspace takes these with `[lints] workspace = true`.
+[workspace.lints.rust]
+# Whatever a crate makes public says what it is.
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+# Only a command line prints; the libraries return records.
+print_stdout = "warn"
+print_stderr = "warn"
+dbg_macro = "warn"
+# A todo!() is a body not written yet; it is never committed.
+todo = "deny"

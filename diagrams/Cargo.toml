@@ -1,0 +1,53 @@
+[package]
+name = "kombuse-diagrams"
+default-run = "diagrams"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+repository = "https://github.com/KombuseLabs/kombuse"
+description = "Generates structural Mermaid diagrams from Rust source and checks documentation against its code"
+readme = "README.md"
+keywords = ["mermaid", "diagrams", "architecture", "documentation", "rust"]
+categories = ["development-tools", "command-line-utilities"]
+
+# Published as kombuse-diagrams; the crate keeps its name, `diagrams`.
+[lib]
+name = "diagrams"
+
+[features]
+default = ["cli"]
+cli = ["dep:clap", "dep:describe"]
+stubs = []
+
+[[bin]]
+name = "diagrams"
+path = "src/bin/diagrams.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "diagram-stubs"
+path = "src/bin/diagram-stubs.rs"
+required-features = ["cli", "stubs"]
+
+[[test]]
+name = "stubs"
+required-features = ["cli", "stubs"]
+
+[dependencies]
+# Typed source reading; no compiler, macro expansion or source execution.
+syn = { version = "3.0.10", default-features = false, features = ["full", "parsing", "printing", "clone-impls", "visit"] }
+# Source positions and normalized token signatures.
+proc-macro2 = { version = "1.0.107", default-features = false, features = ["span-locations"] }
+quote = { version = "1.0.47", default-features = false }
+# Configuration/manifests and versioned evidence records.
+toml = { version = "1.2.1", default-features = false, features = ["std", "parse", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Stable content identities, including the compatible source stamps.
+sha2 = "0.10"
+# CLI contracts are optional for library consumers.
+clap = { version = "4", features = ["derive"], optional = true }
+describe = { package = "kombuse-describe", path = "../describe", version = "0.1.0", optional = true }
+# Atomic output replacement, also used by fixture tests.
+tempfile = "3"

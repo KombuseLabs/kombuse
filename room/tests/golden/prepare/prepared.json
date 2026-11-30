@@ -1,0 +1,273 @@
+{
+  "format": "kai-environment-prepared/1",
+  "definition": {
+    "format": "kai-environment-resolved/1",
+    "support_profile": "kai-devcontainer/1",
+    "reference": "project:.devcontainer/devcontainer.json",
+    "source_revision": "e0d4493f3eb0dadb56b2eac5fd94f13ae84befb238afb6134e34c31f6d4e6aa9",
+    "sources": [
+      {
+        "identity": "project:.devcontainer/devcontainer.json",
+        "text": "{\n  \"name\": \"Kai IDE test 61eb1100\",\n  \"image\": \"rust:1.98.1-slim-bookworm@sha256:ff521445a372125ed4f76e1453a1f8098f2d05332d1601d30db1c1f62757e730\",\n  \"containerEnv\": {\n    \"IDE_TEST_MARKER\": \"61eb11004c154f65a28884a75607a0fc\"\n  }\n}"
+      }
+    ],
+    "plan": {
+      "name": "Kai IDE test 61eb1100",
+      "image": "rust:1.98.1-slim-bookworm@sha256:ff521445a372125ed4f76e1453a1f8098f2d05332d1601d30db1c1f62757e730",
+      "workspaceFolder": "/workspace",
+      "remoteUser": "1000",
+      "containerEnv": {
+        "IDE_TEST_MARKER": "61eb11004c154f65a28884a75607a0fc"
+      },
+      "forwardPorts": [],
+      "postCreateCommands": [],
+      "postStartCommands": [],
+      "unappliedCustomizations": {},
+      "userEnvProbe": "none",
+      "updateRemoteUserUid": false,
+      "shutdownAction": "none",
+      "overrideCommand": true,
+      "waitFor": "postCreateCommand"
+    }
+  },
+  "project": "/fixture/projects/kai-ide-test-61eb1100",
+  "creation": {
+    "profile": {
+      "runtime": {
+        "backend": "libkrun",
+        "setup": {
+          "format": "microvm-setup/1",
+          "libkrun": {
+            "library": {
+              "path": "/fixture/lib/libkrun.so",
+              "sha256": "44c3aa939e5f391412bdc488f7436f752e6797caa040e8a43ebf416af262c5a7"
+            },
+            "kernel": {
+              "path": "/fixture/artifacts/vmlinux",
+              "sha256": "0a6cf0409aa037a0d1c062740aa3277b0886dcceed1bb81a5c055ee5f084cb41"
+            },
+            "initramfs": {
+              "path": "/fixture/artifacts/initramfs.cpio",
+              "sha256": "5feb5382675078f7eeada1d45d4658f3e29629ff24cb25e1b1aa941e10e34e32"
+            },
+            "worker": {
+              "path": "/fixture/bin/microvm-krun-worker",
+              "sha256": "052bd7175dfa14e9ac95d6c667eba1eb3cf63fc2e8e4a849d88daff65ca73fba"
+            }
+          }
+        }
+      },
+      "session": {
+        "format": "microvm-spec/1",
+        "machine": {
+          "cpus": 2,
+          "memory_mib": 2048
+        },
+        "root": {
+          "image": {
+            "image": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/image/82a32c398234f3e7d38badc815008607722132cde37321870b894a71a3841e48.sqfs",
+              "version": "environment sha256:82a32c398234f3e7d38badc815008607722132cde37321870b894a71a3841e48",
+              "sha256": "35fcde499d57ad9a3fc0be2b5ba44c2973331f52ac7652ea483e1e96f51ecb8a"
+            },
+            "layers": [
+              {
+                "path": "/fixture/registry/workspaces/00000000000000000000000000000000/ide.sqfs",
+                "sha256": "6c8adfbf5f8ae6feeb30cc2c7cf2d656a1a5b64cc04faf0335dc5120f5b883bb"
+              }
+            ]
+          }
+        },
+        "command": {
+          "argv": [
+            "/bin/sh",
+            "/job/bootstrap.sh"
+          ],
+          "env": {
+            "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          },
+          "cwd": "/workspace",
+          "home": "root",
+          "timeout_ms": 28800000
+        },
+        "files": [
+          {
+            "guest_path": "/job/bashrc.sh",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/bashrc.sh",
+              "sha256": "717ac302dc589e2c4e6b3525971e8da4509644c8803cf504623cdd2c4d465740"
+            }
+          },
+          {
+            "guest_path": "/job/bootstrap.sh",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/bootstrap.sh",
+              "sha256": "9c59cd4a8ad5102d79e2a5b94c4d32bb1962894199844b8be35282ad1efc9a75"
+            }
+          },
+          {
+            "guest_path": "/job/client-key.pub",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/client-key.pub",
+              "sha256": "797c9b40eea77290e3702cc110be85e16f13515b3369736681993059c0ab8fdd"
+            }
+          },
+          {
+            "guest_path": "/job/host-key",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/host-key",
+              "sha256": "7f96d34a3728310d8fd314074794c074b11699b6476b4e66293cc97981ae8241"
+            }
+          },
+          {
+            "guest_path": "/job/login.sh",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/login.sh",
+              "sha256": "145f078cf7ea029eda3b12b0a6dbec61e3495cd0d22535c25342c0a0e91e7e4e"
+            }
+          },
+          {
+            "guest_path": "/job/setup.sh",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/setup.sh",
+              "sha256": "6a3216f1633d109faf319d25cf2d4e17ad2f30b4592f9f32347f7856530b99e9"
+            }
+          },
+          {
+            "guest_path": "/job/sshd_config",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/sshd_config",
+              "sha256": "0d44be5eb3fa4434b0f434ed843c6558006e1e01aebe6c7d4ba01133f0a327c5"
+            }
+          },
+          {
+            "guest_path": "/job/user-env.sh",
+            "artifact": {
+              "path": "/fixture/registry/workspaces/00000000000000000000000000000000/inputs/user-env.sh",
+              "sha256": "574762520e85d22b6bd527a29890c9339e61777ce0f17107bb93240f25822f36"
+            }
+          }
+        ]
+      },
+      "import": {
+        "argv": [
+          "/bin/true"
+        ],
+        "cwd": "/workspace",
+        "user": {
+          "uid": 1000,
+          "gid": 1000
+        },
+        "home": "root",
+        "timeout_ms": 30000
+      },
+      "project_path": "/workspace",
+      "exclude": [
+        ".git",
+        ".ssh",
+        ".aws",
+        ".azure",
+        ".gnupg",
+        ".kube",
+        ".config",
+        ".codex",
+        ".claude",
+        "node_modules",
+        "target",
+        "dist",
+        "build",
+        ".next",
+        ".cache",
+        ".venv",
+        "venv",
+        "__pycache__",
+        ".npmrc",
+        ".netrc",
+        "credentials",
+        "credentials.json",
+        "secrets.json",
+        ".env",
+        ".env.*",
+        "*.pem",
+        "*.key",
+        "id_rsa*",
+        "id_ed25519*"
+      ],
+      "incoming_ports": [],
+      "readiness": {
+        "port": 2222,
+        "prefix": "SSH-2.0-",
+        "timeout_ms": 300000
+      },
+      "maintenance_ms": 300000
+    },
+    "tree": {
+      "source": "/fixture/registry/workspaces/00000000000000000000000000000000/project",
+      "sha256": "c965644461f3fe8ecab02cd494b029fd191fddeb5bf308075544ec7cf810c2d2"
+    }
+  },
+  "config": {
+    "runtime": {
+      "backend": "libkrun",
+      "setup": {
+        "format": "microvm-setup/1",
+        "libkrun": {
+          "library": {
+            "path": "/fixture/lib/libkrun.so",
+            "sha256": "44c3aa939e5f391412bdc488f7436f752e6797caa040e8a43ebf416af262c5a7"
+          },
+          "kernel": {
+            "path": "/fixture/artifacts/vmlinux",
+            "sha256": "0a6cf0409aa037a0d1c062740aa3277b0886dcceed1bb81a5c055ee5f084cb41"
+          },
+          "initramfs": {
+            "path": "/fixture/artifacts/initramfs.cpio",
+            "sha256": "5feb5382675078f7eeada1d45d4658f3e29629ff24cb25e1b1aa941e10e34e32"
+          },
+          "worker": {
+            "path": "/fixture/bin/microvm-krun-worker",
+            "sha256": "052bd7175dfa14e9ac95d6c667eba1eb3cf63fc2e8e4a849d88daff65ca73fba"
+          }
+        }
+      }
+    },
+    "machine": {
+      "cpus": 2,
+      "memory_mib": 2048
+    },
+    "session_ms": 28800000,
+    "ide_bundle": {
+      "path": "/fixture/ide/runtime.json",
+      "sha256": "a4d6afacb06eaea581100f10a84bc5199b28fe93350727c3f8940a224f5ed8ec"
+    },
+    "editor_commit": "a717861c07586a53d83b80d742cd3f59b20a6273",
+    "code": {
+      "path": "/usr/share/code/bin/code",
+      "sha256": "160a47a7a6a97c94b87eb614bc4f060d8d2252306a19122ee06159fff217c2e3"
+    },
+    "ssh": {
+      "path": "/usr/bin/ssh",
+      "sha256": "af809334cc71603f0e27a53e2234e15bd3c36503b3af7d367d103d2db2ffc15f"
+    },
+    "keygen": {
+      "path": "/usr/bin/ssh-keygen",
+      "sha256": "2dd834413c9d3f4c0e3535b9fcf2e96e14c11f3d36fd23b6c5fc24e50411d051"
+    },
+    "extension": {
+      "source": "/fixture/editor/extensions/ms-vscode-remote.remote-ssh-0.128.0",
+      "sha256": "7c96ea2fd85b996869f755a99333cd65a20eef1210ccd120556a16bd750f122a"
+    },
+    "ways_out": {}
+  },
+  "guest_env": {
+    "CARGO_HOME": "/usr/local/cargo",
+    "HOME": "/home/1000",
+    "IDE_TEST_MARKER": "61eb11004c154f65a28884a75607a0fc",
+    "LOGNAME": "kai",
+    "PATH": "/opt/kai/server/bin/remote-cli:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "RUSTUP_HOME": "/usr/local/rustup",
+    "RUST_VERSION": "1.98.1",
+    "SHELL": "/job/login.sh",
+    "USER": "kai"
+  }
+}

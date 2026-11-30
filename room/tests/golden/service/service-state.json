@@ -1,0 +1,74 @@
+{
+  "catalog_url": null,
+  "projects": {
+    "<project>": {
+      "device": 0,
+      "inode": 0,
+      "kind": "project",
+      "label": "project",
+      "path": "<root>/project"
+    }
+  },
+  "receipts": {
+    "00000000000000000000000000000001": [
+      "<digest source.register>",
+      {
+        "project_id": "<project>"
+      }
+    ],
+    "00000000000000000000000000000003": [
+      "<digest environment.select>",
+      {
+        "selected": "<definition project:.devcontainer/devcontainer.json>"
+      }
+    ]
+  },
+  "selected_project": "<project>",
+  "selections": {
+    "<project>": {
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "reference": "project:.devcontainer/devcontainer.json"
+    }
+  },
+  "workspaces": {
+    "11111111111111111111111111111111": {
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "deletion_committed": false,
+      "error": null,
+      "generation": 0,
+      "job": null,
+      "name": "Project",
+      "phase": "prepared",
+      "project_id": "<project>",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b"
+    },
+    "22222222222222222222222222222222": {
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "deletion_committed": false,
+      "error": null,
+      "generation": 0,
+      "job": null,
+      "name": "Project",
+      "phase": "prepared",
+      "project_id": "<project>",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "33333333333333333333333333333333": {
+      "definition_id": "<definition project:.devcontainer/devcontainer.json>",
+      "deletion_committed": false,
+      "error": "Preparation was interrupted.",
+      "generation": 0,
+      "job": null,
+      "name": "Project",
+      "phase": "failed",
+      "project_id": "<project>",
+      "reference": "project:.devcontainer/devcontainer.json",
+      "revision": 3,
+      "source_revision": "f39067c9458f1b1474c3bd0c037aefe0caa98d6ff88c60170a2d2f7d65c14d3b"
+    }
+  }
+}

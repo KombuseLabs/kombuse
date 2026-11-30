@@ -1,0 +1,37 @@
+{
+  "catalog_configured": false,
+  "environment_definitions_v1": true,
+  "methods": [
+    "environment.view",
+    "environment.definitions",
+    "source.register",
+    "source.unregister",
+    "source.clone",
+    "project.select",
+    "environment.select",
+    "environment.prepare",
+    "environment.extend",
+    "environment.export",
+    "catalog.config.set",
+    "catalog.list",
+    "catalog.versions",
+    "catalog.save",
+    "workspace.start",
+    "workspace.stop",
+    "workspace.open",
+    "workspace.reconcile",
+    "workspace.relayer",
+    "workspace.remove",
+    "workspace.delete",
+    "baseline.capture",
+    "baseline.list",
+    "baseline.get",
+    "baseline.delete",
+    "workspace.endpoint"
+  ],
+  "protocol": "room-rpc/1",
+  "protocols": [
+    "room-rpc/1",
+    "kai-desktop-rpc/1"
+  ]
+}

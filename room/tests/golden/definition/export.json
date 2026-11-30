@@ -1,0 +1,19 @@
+{
+  "files": {
+    "devcontainer.json": "{\n  /* project entry */\n  \"name\": \"Project\",\n  \"customizations\": {\"kai\": {\"version\": 1, \"extends\": [\"./layers/001.json\",\"./layers/002.json\"]}, \"vscode\": {\"extensions\": [\"child\"]}},\n  \"containerEnv\": {\"RUST_BACKTRACE\": \"full\"},\n  \"postStartCommand\": [\"cargo\", \"--version\"]\n}\n",
+    "layers/001.json": "// shared base\n{\n  \"name\": \"Rust\",\n  \"image\": \"registry.example/rust:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"containerEnv\": {\"RUST_BACKTRACE\": \"1\",},\n  \"postCreateCommand\": \"echo global\",\n}\n",
+    "layers/002.json": "{\"containerEnv\": {\"CARGO_TERM_COLOR\": \"always\"}, \"forwardPorts\": [8080]}\n"
+  },
+  "receipt": {
+    "exported_revision": "ac39898b591a834cd747f0b09e6d185f62f8440c93ea387598f7bbf6d1c6e868",
+    "files": [
+      "layers/001.json",
+      "layers/002.json",
+      "devcontainer.json"
+    ],
+    "format": "room-environment-export/1",
+    "output": "<root>/export",
+    "reference": "project:.devcontainer/devcontainer.json",
+    "source_revision": "5dcf33873de9dcf13c5f4dcf4889b1e0b1460c1c0fb6838dd35e3f0b0f5e7bf0"
+  }
+}

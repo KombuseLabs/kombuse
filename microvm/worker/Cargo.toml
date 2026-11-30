@@ -1,0 +1,37 @@
+[package]
+name = "kombuse-microvm-krun-worker"
+version = "0.2.1"
+edition = "2024"
+rust-version = "1.92"
+description = "The process that runs one libkrun VM: it loads the pinned library, confines itself (Landlock and a syscall filter on Linux, a Seatbelt profile on macOS), and hands itself to libkrun, which never returns"
+license = "MIT"
+repository = "https://github.com/KombuseLabs/kombuse"
+# The binary is named by its [[bin]] table, not after the package.
+autobins = false
+
+# Published as kombuse-microvm-krun-worker; the crate keeps its name, `microvm_krun_worker`.
+[lib]
+name = "microvm_krun_worker"
+
+[[bin]]
+name = "microvm-krun-worker"
+path = "src/main.rs"
+# Its documentation is the library's.
+doc = false
+
+[dependencies]
+# dlopen and dlsym, prctl, setrlimit, close_range, and the raw Landlock and
+# seccomp system calls; on macOS proc_pidinfo and the probes' calls.
+libc = "0.2"
+# The worker's configuration.
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# The pins of the library, the kernel and the initramfs. The worker does
+# not depend on kombuse-microvm, which depends on it.
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

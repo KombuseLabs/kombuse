@@ -1,0 +1,35 @@
+{
+  "format": "microvm-result/1",
+  "backend": "firecracker",
+  "outcome": "exited",
+  "exit_code": 101,
+  "stdout": {
+    "file": "out/stdout",
+    "bytes": 2048,
+    "sha256": "2173f24c0000669c3eacc15203b94ab9ee39be281c7dabb1f3adabff832fc2af",
+    "complete": true
+  },
+  "stderr": {
+    "file": "out/stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "complete": true
+  },
+  "tree": [
+    { "path": "src", "kind": "directory", "bytes": 0, "mode": 493 },
+    {
+      "path": "src/lib.rs",
+      "kind": "file",
+      "bytes": 6,
+      "mode": 420,
+      "sha256": "fc3ff98e8c6a0d3087d515c0473f8677b6c6d7fdbbb7b8eaaa3a7e3c7e6f8c11"
+    }
+  ],
+  "tree_sha256": "330f57d15f467157d3ea14360185dcc19e7733fdfe1befa2bd2a4f3af2298eb5",
+  "wall_ms": 41230,
+  "command_ms": 39870,
+  "pins": {
+    "firecracker": "b7c41d4372075afcd4a5721bc3fa851104a60af4274770671926a90803fd286e",
+    "kernel": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

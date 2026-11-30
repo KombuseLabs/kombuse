@@ -1,0 +1,58 @@
+[package]
+name = "kombuse-tauron"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.90"
+description = "Frontend packages for Tauri shells: serve a separately released web frontend from disk, fall back to the embedded one, and install newer packages from a package feed"
+license = "MIT"
+repository = "https://github.com/KombuseLabs/kombuse"
+readme = "README.md"
+include = ["/Cargo.toml", "/README.md", "/LICENSE", "/src/**/*.rs"]
+keywords = ["tauri", "frontend", "update", "assets", "package"]
+categories = ["gui", "web-programming"]
+
+# Published as kombuse-tauron; the crate keeps its name, `tauron`.
+[lib]
+name = "tauron"
+
+# Builds on its own: Tauri's dependency tree has no place in the shared
+# workspace at the root.
+[workspace]
+
+[features]
+default = ["updater"]
+# `updater`: newer packages from a package feed (HTTP client, TLS, tar.gz).
+updater = [
+    "dep:ureq",
+    "dep:sha2",
+    "dep:flate2",
+    "dep:tar",
+    "dep:minisign-verify",
+    "dep:base64",
+]
+# `shell`: shell self-updates through tauri-plugin-updater, which the app
+# registers and configures. With `updater` also the coordinated `updates`.
+shell = ["dep:tauri-plugin-updater"]
+
+[dependencies]
+# Only the asset provider, `Context`, `AppHandle`, state and events; the
+# application chooses the runtime (wry) and its features.
+tauri = { version = "2.12", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+semver = "1"
+dirs = "7"
+log = "0.4"
+ureq = { version = "3", features = ["json"], optional = true }
+sha2 = { version = "0.10", optional = true }
+flate2 = { version = "1", optional = true }
+tar = { version = "0.4", optional = true }
+# Package signatures; the same verifier tauri-plugin-updater uses.
+minisign-verify = { version = "0.3", optional = true }
+base64 = { version = "0.22", optional = true }
+# Its default features: the plugin does not build without a TLS backend.
+tauri-plugin-updater = { version = "2.14", optional = true }
+
+[dev-dependencies]
+# Signs packages in tests.
+minisign = "0.9"

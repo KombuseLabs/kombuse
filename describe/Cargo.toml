@@ -1,0 +1,24 @@
+[package]
+name = "kombuse-describe"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "A command-line tool says what its command line is: `<tool> describe --json` prints its commands and arguments as JSON (describe/1), read from its clap definition"
+license = "MIT"
+repository = "https://github.com/KombuseLabs/kombuse"
+readme = "README.md"
+keywords = ["clap", "cli", "json", "introspection", "agents"]
+categories = ["command-line-interface", "development-tools"]
+
+# Published as kombuse-describe (crates.io holds a foreign crate named
+# `describe`); the crate keeps its name, `describe`.
+[lib]
+name = "describe"
+
+[dependencies]
+clap = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+clap = { version = "4", features = ["derive"] }
