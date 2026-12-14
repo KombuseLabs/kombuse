@@ -5,6 +5,7 @@ use microvm::backend::Backend;
 use microvm::workspace::{Phase, Receipt, Request, Snapshot};
 use std::{
     fs,
+    os::fd::AsRawFd,
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -105,9 +106,7 @@ pub(crate) async fn own_on<B: Backend + Sync>(
     let dir = workspace(directory)?;
     let inputs = session::take(directory, &request.id)?;
     let receipt = microvm::workspace::own_session(backend, &dir, request, &inputs, cancel).await;
-    if !inputs.ports.is_empty() || !inputs.files.is_empty() {
-        session::clear(directory);
-    }
+    session::clear_for(directory, &request.id);
     receipt
 }
 fn replay(directory: &Path, request: &Request) -> Result<Option<Receipt>> {
@@ -120,6 +119,45 @@ fn replay(directory: &Path, request: &Request) -> Result<Option<Receipt>> {
         return Ok(Some(r.clone()));
     }
     Ok(None)
+}
+/// Exclusive per-directory lock serializing the check-then-spawn window in
+/// [`start`]: only the caller holding it decides whether to spawn an owner,
+/// while concurrent callers wait for the durable receipt.
+struct StartLock(fs::File);
+impl StartLock {
+    /// Try to acquire the lock without blocking; returns `None` when another
+    /// `start` already holds it.
+    fn take(directory: &Path) -> Result<Option<StartLock>> {
+        use std::os::unix::fs::OpenOptionsExt;
+        let file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC)
+            .open(directory.join(".start.lock"))?;
+        if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+            let error = std::io::Error::last_os_error();
+            if error.kind() == std::io::ErrorKind::WouldBlock {
+                return Ok(None);
+            }
+            return Err(error).context("start lock");
+        }
+        Ok(Some(StartLock(file)))
+    }
+
+    /// Whether the lock is currently free.
+    fn free(directory: &Path) -> Result<bool> {
+        Ok(Self::take(directory)?.is_some())
+    }
+}
+impl Drop for StartLock {
+    fn drop(&mut self) {
+        unsafe {
+            libc::flock(self.0.as_raw_fd(), libc::LOCK_UN);
+        }
+    }
 }
 /// Start one detached owner and wait for its durable readiness/failure
 /// receipt; `session` is what this session adds ([`session`]).
@@ -135,6 +173,9 @@ pub async fn start(
     if let Some(r) = replay(&directory, request)? {
         return Ok(r);
     }
+    // Hold an exclusive lock across check-and-spawn so a concurrent caller
+    // waits for this start's durable receipt instead of spawning a second owner.
+    let lock = StartLock::take(&directory)?;
     let s = status(&directory)?;
     let pending = s.pending.get(&request.id);
     if let Some(p) = pending {
@@ -148,9 +189,9 @@ pub async fn start(
             "workspace revision/phase changed"
         );
     }
-    let mut child = if pending.is_none() {
+    let mut child = if pending.is_none() && lock.is_some() {
         if session.is_empty() {
-            session::clear(&directory);
+            session::clear_for(&directory, &request.id);
         } else {
             session::hand(&directory, &request.id, session)?;
         }
@@ -202,6 +243,12 @@ pub async fn start(
                 return Ok(r);
             }
             anyhow::bail!("owner exited ({exit}); inspect workspace/owner.log and reconcile");
+        }
+        if lock.is_none() && StartLock::free(&directory)? && replay(&directory, request)?.is_none()
+        {
+            anyhow::bail!(
+                "a concurrent start for this request ended without a receipt; inspect/reconcile"
+            );
         }
         ensure!(
             tokio::time::Instant::now() < deadline,

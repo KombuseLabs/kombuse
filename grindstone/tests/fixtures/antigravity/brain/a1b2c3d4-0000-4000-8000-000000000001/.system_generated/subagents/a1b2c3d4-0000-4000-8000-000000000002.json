@@ -1,0 +1,12 @@
+{
+  "conversationId": "a1b2c3d4-0000-4000-8000-000000000002",
+  "subagentDescriptor": {
+    "typeName": "research",
+    "role": "Codebase Researcher"
+  },
+  "state": "SUBAGENT_STATE_ALIVE",
+  "spawnStepIndex": 5,
+  "workspaceUris": [
+    "file:///home/dev/synthetic"
+  ]
+}

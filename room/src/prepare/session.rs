@@ -173,6 +173,18 @@ pub(crate) fn clear(directory: &Path) {
     let _ = fs::remove_file(directory.join(ENV_FILE));
 }
 
+/// [`clear`], only when the handoff belongs to `request_id`: a handoff written
+/// for another request is left untouched for its own owner to take and clear.
+pub(crate) fn clear_for(directory: &Path, request_id: &str) {
+    let owned = fs::read(directory.join(FILE))
+        .ok()
+        .and_then(|text| serde_json::from_slice::<Handoff>(&text).ok())
+        .is_some_and(|handoff| handoff.request_id == request_id);
+    if owned {
+        clear(directory);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -212,6 +224,24 @@ mod tests {
         clear(dir);
         assert!(!dir.join(FILE).exists() && !dir.join(ENV_FILE).exists());
         assert_eq!(take(dir, "start-1").unwrap(), Default::default());
+    }
+
+    #[test]
+    fn clear_for_removes_matching_owner_only_handoff_and_preserves_other_requests() {
+        let t = tempfile::tempdir().unwrap();
+        let dir = t.path();
+        let owner_only = Session {
+            owner: Some(Owner::new("room", "workspace", "w-1")),
+            ..Session::default()
+        };
+        hand(dir, "start-1", &owner_only).unwrap();
+        assert!(dir.join(FILE).exists());
+        // Different request id must NOT clear start-1's handoff.
+        clear_for(dir, "start-2");
+        assert!(dir.join(FILE).exists());
+        // Matching request id clears it cleanly.
+        clear_for(dir, "start-1");
+        assert!(!dir.join(FILE).exists());
     }
 
     #[test]

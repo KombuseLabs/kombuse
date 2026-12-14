@@ -1,0 +1,1 @@
+{"type":"user","uuid":"m1-u01","timestamp":"2026-08-10T10:05:12.500Z","sessionId":"3f1c0a52-0000-4000-8000-00000000000a","cwd":"/home/dev/synthetic","gitBranch":"main","version":"2.1.300","entrypoint":"cli","isSidechain":true,"userType":"external","agentId":"m1","message":{"role":"user","content":"Broken meta"}}

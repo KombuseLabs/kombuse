@@ -799,3 +799,37 @@ async fn relayer_gives_a_stopped_workspace_new_layers_and_files_above_its_base()
     );
     assert!(owner.await.unwrap().unwrap().error.is_none());
 }
+
+#[tokio::test]
+async fn a_stalled_control_peer_does_not_delay_a_genuine_stop() {
+    let t = temp();
+    let dir = t.path().join("workspace");
+    let backend = Fake::default();
+    let r = create(
+        &backend,
+        &dir,
+        input(t.path()),
+        &req("create", 0),
+        std::future::pending(),
+    )
+    .await
+    .unwrap();
+    assert!(r.error.is_none(), "{r:?}");
+    let start = req("start", inspect(&dir).unwrap().revision);
+    let (b, d) = (backend.clone(), dir.clone());
+    let owner = tokio::spawn(async move { own(&b, &d, &start, std::future::pending()).await });
+    let ready = phase(&dir, Phase::Ready).await;
+    // Open a control socket connection that sends nothing (would otherwise hold
+    // the event loop for the full 1s receive timeout).
+    let short = crate::socket::Short::of(&dir.join("control.sock")).unwrap();
+    let _stalled = tokio::net::UnixStream::connect(short.path()).await.unwrap();
+    let started = std::time::Instant::now();
+    let stopped = stop(&dir, &req("stop", ready.revision)).await.unwrap();
+    assert!(stopped.error.is_none(), "{stopped:?}");
+    assert!(
+        started.elapsed() < std::time::Duration::from_millis(800),
+        "stop was delayed by stalled peer: {:?}",
+        started.elapsed()
+    );
+    assert!(owner.await.unwrap().unwrap().error.is_none());
+}

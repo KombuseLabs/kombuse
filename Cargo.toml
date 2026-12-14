@@ -4,8 +4,12 @@ resolver = "3"
 members = [
     "describe",
     "diagrams",
+    "grindstone",
+    "grindstone/cli",
+    "grndreport",
 ]
 exclude = [
+    "fence",
     "microvm",
     "room",
     "tauron",

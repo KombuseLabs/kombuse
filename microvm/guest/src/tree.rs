@@ -37,8 +37,11 @@ pub fn directory(root: &Path, path: &str, create: bool) -> io::Result<PathBuf> {
     Ok(target)
 }
 
+/// The most entries, directories and files, a tree may hold (matches host `microvm::tree::MAX_ENTRIES`).
+pub const MAX_ENTRIES: usize = 65_536;
+
 /// Copy a tree into a new destination, optionally giving it to a user.
-/// Like the host's tree contract: at most 4096 entries and 256 MiB; links
+/// Like the host's tree contract: at most [`MAX_ENTRIES`] (65536) entries and 256 MiB; links
 /// are copied as links, permission bits are retained, special files fail.
 pub fn copy(
     source: &Path,
@@ -72,8 +75,10 @@ fn copy_entry(
     if count {
         budget.entries += 1;
     }
-    if budget.entries > 4096 {
-        return Err(io::Error::other("tree exceeds 4096 entries"));
+    if budget.entries > MAX_ENTRIES {
+        return Err(io::Error::other(format!(
+            "tree exceeds {MAX_ENTRIES} entries"
+        )));
     }
     let meta = fs::symlink_metadata(source)?;
     if meta.is_dir() {

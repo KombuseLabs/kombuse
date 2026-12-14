@@ -18,6 +18,46 @@ mod part;
 pub use http::allowed_url;
 use part::{PartDir, Sha256};
 
+/// Largest JSON document a catalog answers with (matches the 1 MiB RPC frame
+/// bound).
+const MAX_JSON_BYTES: usize = 1024 * 1024;
+/// Most bytes kept from a non-2xx catalog response body for error messages.
+const MAX_ERROR_BYTES: usize = 4096;
+
+/// Read at most `max` bytes of `resp` incrementally, failing as soon as either
+/// `Content-Length` or cumulative received bytes exceed `max`.
+async fn read_bounded(mut resp: reqwest::Response, max: usize) -> Result<Vec<u8>> {
+    if let Some(len) = resp.content_length() {
+        ensure!(len <= max as u64, "catalog response exceeds {max} bytes");
+    }
+    let mut out = Vec::new();
+    while let Some(chunk) = resp.chunk().await? {
+        let next_len = out
+            .len()
+            .checked_add(chunk.len())
+            .context("catalog response length overflow")?;
+        ensure!(next_len <= max, "catalog response exceeds {max} bytes");
+        out.extend_from_slice(&chunk);
+    }
+    Ok(out)
+}
+
+/// Read at most [`MAX_ERROR_BYTES`] from a failed catalog answer without
+/// buffering an arbitrarily large error body.
+async fn error_text(mut resp: reqwest::Response) -> String {
+    let mut out = Vec::new();
+    while out.len() < MAX_ERROR_BYTES {
+        match resp.chunk().await {
+            Ok(Some(chunk)) => {
+                let take = (MAX_ERROR_BYTES - out.len()).min(chunk.len());
+                out.extend_from_slice(&chunk[..take]);
+            }
+            _ => break,
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// Paginated catalog listing (`kai-environment-catalog/1`).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -218,10 +258,10 @@ impl CatalogClient {
         let resp = self.client.get(url).send().await?;
         let status = resp.status();
         if !status.is_success() {
-            let body = resp.text().await.unwrap_or_default();
+            let body = error_text(resp).await;
             bail!("catalog list failed ({status}): {body}");
         }
-        let list: CatalogList = resp.json().await?;
+        let list: CatalogList = serde_json::from_slice(&read_bounded(resp, MAX_JSON_BYTES).await?)?;
         ensure!(
             room::definition::wire::is_format(&list.format, "catalog"),
             "unsupported catalog list format: {}",
@@ -240,10 +280,11 @@ impl CatalogClient {
         let resp = self.client.get(url).send().await?;
         let status = resp.status();
         if !status.is_success() {
-            let body = resp.text().await.unwrap_or_default();
+            let body = error_text(resp).await;
             bail!("catalog package lookup failed ({status}): {body}");
         }
-        let pkg: CatalogPackage = resp.json().await?;
+        let pkg: CatalogPackage =
+            serde_json::from_slice(&read_bounded(resp, MAX_JSON_BYTES).await?)?;
         ensure!(
             room::definition::wire::is_format(&pkg.format, "catalog-package")
                 && pkg.publisher == publisher
@@ -271,10 +312,11 @@ impl CatalogClient {
         let resp = self.client.get(url).send().await?;
         let status = resp.status();
         if !status.is_success() {
-            let body = resp.text().await.unwrap_or_default();
+            let body = error_text(resp).await;
             bail!("catalog version lookup failed ({status}): {body}");
         }
-        let entry: CatalogVersion = resp.json().await?;
+        let entry: CatalogVersion =
+            serde_json::from_slice(&read_bounded(resp, MAX_JSON_BYTES).await?)?;
         validate_version_inventory(&entry, publisher, name, version)?;
         Ok(entry)
     }
@@ -322,7 +364,10 @@ impl CatalogClient {
                 "failed to download {}: HTTP {status}",
                 file.path
             );
-            let bytes = resp.bytes().await?;
+            let remaining = MAX_TOTAL_BYTES.saturating_sub(total_bytes);
+            let bytes = read_bounded(resp, MAX_FILE_BYTES.min(remaining))
+                .await
+                .with_context(|| format!("failed to download {}", file.path))?;
             ensure!(
                 bytes.len() <= MAX_FILE_BYTES,
                 "{} exceeds 64 KiB limit",
@@ -655,6 +700,37 @@ mod tests {
                 .save("kombuse", "rust", "1.0.0", &dir.path().join("out"))
                 .await
                 .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn oversized_catalog_json_and_error_bodies_are_bounded() {
+        let server = MockServer::start().await;
+        let big_json = format!("{{\"padding\":\"{}\"}}", "a".repeat(MAX_JSON_BYTES + 1024));
+        Mock::given(method("GET"))
+            .and(path("/api/environments"))
+            .respond_with(ResponseTemplate::new(200).set_body_string(big_json))
+            .mount(&server)
+            .await;
+        let big_err = "e".repeat(MAX_ERROR_BYTES * 8);
+        Mock::given(method("GET"))
+            .and(path("/api/environments/kombuse/huge"))
+            .respond_with(ResponseTemplate::new(502).set_body_string(big_err))
+            .mount(&server)
+            .await;
+        let client = CatalogClient::new(&server.uri()).unwrap();
+        let err = client.list(None, None, None).await.unwrap_err().to_string();
+        assert!(err.contains("exceeds"), "{err}");
+        let err = client
+            .package("kombuse", "huge")
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("502"), "{err}");
+        assert!(
+            err.len() <= MAX_ERROR_BYTES + 128,
+            "error message too large: {}",
+            err.len()
         );
     }
 }

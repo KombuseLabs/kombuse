@@ -16,8 +16,10 @@
 //!    it (`PR_SET_PDEATHSIG`) and forbids gaining privileges
 //!    (`PR_SET_NO_NEW_PRIVS`); macOS has neither call, and there step 8
 //!    alone ends a worker whose supervisor is gone;
-//! 4. hashes the library, the kernel and the initramfs against their pins;
-//! 5. loads the library with `dlopen` and finds every function it calls;
+//! 4. opens the library, the kernel and the initramfs once each as regular
+//!    files and hashes those descriptors against their pins;
+//! 5. loads the library by its descriptor with `dlopen` and finds every
+//!    function it calls;
 //! 6. creates the console file, which must be new;
 //! 7. when confined: limits its memory, descriptors and processor time,
 //!    restricts itself with Landlock (ABI 6 or newer: only the named files,
@@ -46,7 +48,7 @@
 //! --entitlements macos/hypervisor.entitlements microvm-krun-worker`.
 //! Without it `krun_start_enter` returns and the worker says so.
 
-use std::io::{self, Read as _};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -74,11 +76,15 @@ pub struct Artifact {
 
 /// The SHA-256 of the file at `path`, lower-case hex.
 pub fn sha256_file(path: &Path) -> io::Result<String> {
-    let mut file = std::fs::File::open(path)?;
+    sha256_reader(std::fs::File::open(path)?)
+}
+
+/// The SHA-256 of everything `source` yields, lower-case hex.
+pub fn sha256_reader(mut source: impl io::Read) -> io::Result<String> {
     let mut hash = Sha256::new();
     let mut buffer = vec![0; 1 << 16];
     loop {
-        let read = file.read(&mut buffer)?;
+        let read = source.read(&mut buffer)?;
         if read == 0 {
             break;
         }
@@ -332,5 +338,27 @@ mod tests {
             .unwrap()
             .replacen('{', r#"{"net":true,"#, 1);
         assert!(Config::from_json(json.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn sha256_reader_matches_sha256_file_and_rewound_descriptor_keeps_pinned_bytes() {
+        use std::io::{Read as _, Seek as _};
+        let dir =
+            std::env::temp_dir().join(format!("microvm-worker-pin-test-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("pinned.bin");
+        std::fs::write(&path, b"pinned-bytes").unwrap();
+        let mut file = std::fs::File::open(&path).unwrap();
+        let expected = sha256_file(&path).unwrap();
+        assert_eq!(sha256_reader(&mut file).unwrap(), expected);
+        // Replacing the path (unlink + recreate / rename) after opening does
+        // not change the opened descriptor.
+        std::fs::remove_file(&path).unwrap();
+        std::fs::write(&path, b"swapped-bytes").unwrap();
+        file.rewind().unwrap();
+        let mut read_back = Vec::new();
+        file.read_to_end(&mut read_back).unwrap();
+        assert_eq!(read_back, b"pinned-bytes");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

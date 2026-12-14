@@ -1,0 +1,48 @@
+[package]
+name = "kombuse-grindstone-cli"
+version = "0.7.0"
+edition = "2021"
+description = "The grindstone command: scans Claude Code, Codex, Antigravity, and Kai transcripts into a Parquet metrics dataset and checks it"
+license = "MIT"
+homepage = "https://kombuse.dev/products/kombuse"
+repository = "https://github.com/KombuseLabs/kombuse"
+readme = "../README.md"
+keywords = ["claude-code", "codex", "parquet", "analytics", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+# The packaged crate holds the sources only; its tests read the library's
+# fixtures, which stay in the repository.
+include = ["/Cargo.toml", "/LICENSE", "/src/**/*.rs"]
+# The one binary is named `grindstone`, not after the package.
+autobins = false
+
+# Published as kombuse-grindstone-cli; the internal library keeps `grindstone_cli`.
+[lib]
+name = "grindstone_cli"
+
+[[bin]]
+name = "grindstone"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+# The library at the same version: the dataset's generator version is the
+# library's, so the two are released together.
+grindstone = { package = "kombuse-grindstone", path = "..", version = "=0.7.0", features = ["zstd", "event-parquet"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+parquet = { version = "58", features = ["arrow"] }
+rayon = "1"
+anyhow = "1"
+iana-time-zone = "0.1"
+# Optional read-only lookup of Antigravity's `conversation_summaries.db` for root workspace URIs.
+rusqlite = { version = "0.42.0", features = ["bundled"] }
+
+[dev-dependencies]
+arrow = { version = "58", default-features = false }
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/{ name }-v{ version }/{ bin }-{ name }-v{ version }-{ target }.tar.gz"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"

@@ -1,34 +1,54 @@
-# A cloned repository: room-clone/1
+# Cloned repositories & sync packs: room-clone/1, room-clone/2, room-sync-pack/1
 
-A clone is a public GitHub repository fetched in a microVM of its own into
-a directory whose tree preparation imports as a project, with its `.git`
-(`room::clone`, feature `clone`; the command `room clone`). Other programs
-(kai) prepare workspaces from it, so its directory and record are a
-contract.
+A clone is one or more public HTTPS Git repositories (GitHub, GitLab including
+nested subgroups, Codeberg, Bitbucket, or any public self-hosted HTTPS Git
+server) fetched in a microVM of its own into a directory whose tree preparation
+imports as a project, with each repository's `.git` (`room::clone`, feature
+`clone`; the command `room clone`). Other programs (kai) prepare workspaces
+from it and sync branches or commits later via offline-preserving sync packs
+(`room-sync-pack/1`), so these directories and records are contracts.
 
 ## Input
 
-- **URL**: `https://github.com/<owner>/<name>`, with or without `.git` and a
-  trailing slash. Nothing else is cloned: no other host, scheme, user
-  information, query or path below the repository. The owner is letters,
-  digits and inner hyphens (at most 39), the name letters, digits, `.`, `_`
-  and `-` (at most 100, not `.` or `..`). The record names it as
-  `https://github.com/<owner>/<name>.git`.
+- **URL**: `https://<host>[:<port>]/<namespace...>/<name>`, with or without
+  `.git` and a trailing slash, and nothing else: no credentials (`@`), query
+  (`?`), fragment (`#`), percent escapes (`%`), backslashes, whitespace or
+  control characters.
+  - `<host>` must be a valid public ASCII DNS domain (at least two labels,
+    valid RFC labels, IANA alphabetic or `xn--` TLD; IPv4/IPv6 literals,
+    shorthand/octal/hex IPv4 forms, and local/internal TLDs such as
+    `.localhost`, `.local`, `.internal`, `.lan`, `.arpa` are refused).
+  - For `github.com:443`, the path must be exactly `<owner>/<name>` (GitHub
+    owner/name rules). For other hosts, 2 to 20 path segments are allowed
+    (supporting GitLab nested subgroups); segments equal to `.`, `..`, `-` or
+    starting with `-` (including GitLab web routes such as `/-/tree/...`) are
+    refused.
+  - The canonical URL is `https://<host>[:<port>]/<namespace...>/<name>.git`
+    (omitting `:443`).
 - **Reference** (optional): a branch, tag or commit, of `A-Z a-z 0-9 . _ /
   -`, at most 255 bytes, not starting with `-`, `/` or `.`, not ending with
   `/`, `.` or `.lock`, without `..`, `//` or `/.`. Without one the clone
   takes the default branch (`HEAD`).
+- **Multi-repository layout (`room-clone/2`)**: 1 to 16 repositories may be
+  cloned in one microVM run. A single repository without an explicit `path`
+  stays at the workspace root (`room-clone/1`). Multiple repositories (or a
+  single repository with an explicit `path`) are placed in validated,
+  non-overlapping relative subdirectories (defaulting to each repository's
+  `name`), refusing names excluded by `room-clone-import/1` (such as `build`,
+  `dist`, `target`, `node_modules`) unless aliased.
 
 ## The clone run
 
 One microVM run on the image of `images/git.Dockerfile` (Debian bookworm at
 a pinned digest, git and CA certificates from snapshot.debian.org), built
-once into the image cache the caller names. 2 processors, 1024 MiB, a
-2048 MiB job drive, ten minutes. Its one way out is an egress to
-`github.com:443`; it holds no token, so a private repository fails, and
-the error says that a missing or private repository is not cloned. As user
-1000 (git refuses a tree another user owns), in an empty tree at
-`/job/tree`, with `GIT_TERMINAL_PROMPT=0` and no system configuration, it:
+once into the image cache the caller names. 2 processors, 1024 MiB, a sparse
+job drive (`2048` MiB for single-repo, scaled up to `8192` MiB for multi-repo),
+ten minutes (scaled up to 30 minutes for multi-repo). Its only way out is an
+egress allowlist derived dynamically from the validated `<host>:<port>` of each
+requested repository (plus optional public `allow_hosts`); it holds no token,
+so a private repository fails cleanly. As user 1000 (git refuses a tree another
+user owns), in an empty tree at `/job/tree`, with `GIT_TERMINAL_PROMPT=0` and
+no system configuration, for each repository it:
 
 1. `git init --template=` (no hooks, no sample files), default branch `main`;
 2. adds the remote `origin` with the URL;
@@ -39,7 +59,7 @@ the error says that a missing or private repository is not cloned. As user
 5. prints `room-head <commit> <tree>`, the commit and its tree object.
 
 Submodules and Git LFS objects are not fetched. The tree comes back as the
-run's tree output, within microvm's tree bounds (4096 entries, 256 MiB,
+run's tree output, within microvm's tree bounds (65536 entries, 256 MiB,
 which room's import has too).
 
 ## The directory
@@ -109,6 +129,20 @@ contract.
 The exclusions match one name at every depth, inside `.git` too: a branch
 or tag named like an excluded name (`build`, `dist`, `target`, …) is
 dropped from `.git/refs` at check-in.
+
+## Offline-preserving sync packs (`room-sync-pack/1`)
+
+`room::clone::fetch_sync` / `fetch_sync_with` runs the same `room-git` image
+with egress restricted to the target repository's `<host>:<port>` (plus any
+explicit `allow_hosts`), fetches the target reference (shallow `--depth N` by
+default, or full history when `depth` is `None`), repacks objects, strips hooks
+and upstream remotes into a sanitized minimal bare repository (`fetch.git`),
+and writes `sync.tar` alongside `sync.json` (`room-sync-pack/1`, carrying the
+resolved `origin`, `depth`, `archive_sha256`, and `bytes`). Callers stream
+`sync.tar` into an offline workspace and fetch from it with
+`git fetch --update-shallow --no-tags file://<tmp>/fetch.git +refs/kai/sync:refs/kai/sync`
+with `transfer.fsckObjects=true` and `core.hooksPath=/dev/null`, preserving
+strict offline workspace isolation.
 
 ## Verification
 

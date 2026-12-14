@@ -251,6 +251,13 @@ class Access(unittest.TestCase):
 
     def test_the_lists_hold_sshd_and_both_architectures_have_an_image(self):
         self.assertIn("/usr/sbin/sshd", access.TOOLS)
+        # /usr/bin/git dispatches subcommands (rev-list, upload-pack, maintenance)
+        # via its compiled-in GIT_EXEC_PATH (/usr/lib/git-core); keep them paired
+        # so access.sqfs never mixes git versions across base images.
+        self.assertIn("/usr/bin/git", access.TOOLS)
+        self.assertIn("/usr/lib/git-core/git", access.TOOLS)
+        self.assertIn("/usr/lib/git-core/git-upload-pack", access.TOOLS)
+        self.assertIn("/usr/lib/git-core/git-receive-pack", access.TOOLS)
         self.assertEqual(len(access.TOOLS), len(set(access.TOOLS)))
         self.assertFalse(set(access.TOOLS) & set(access.OPTIONAL))
         for path in access.TOOLS + access.OPTIONAL:

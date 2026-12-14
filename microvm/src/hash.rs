@@ -39,16 +39,18 @@ pub fn sha256_file(path: &Path) -> io::Result<String> {
     Ok(hash.finish())
 }
 
-/// [`sha256_file`], remembered for the life of the process: a file whose
-/// device, inode, size, modification and change times are those it had
-/// when it was hashed is not read again. Any write, rename over it, or
-/// change of its mode changes the change time, so a changed file is always
-/// read again. Large pinned files (images, layers) are hashed once per
-/// process instead of once per check.
+/// [`sha256_file`], remembered for the life of the process when the file is
+/// already older than the filesystem timestamp window: a file whose device,
+/// inode, size, modification and change times are unchanged is not read again,
+/// and a recently written file (within one second of `now`) is never cached so
+/// a same-size rewrite in the same coarse timestamp tick cannot return a stale
+/// hash. Large pinned files (images, layers) are hashed once per process
+/// instead of once per check.
 pub fn sha256_file_remembered(path: &Path) -> io::Result<String> {
     use std::collections::HashMap;
     use std::os::unix::fs::MetadataExt as _;
     use std::sync::Mutex;
+    use std::time::{SystemTime, UNIX_EPOCH};
     type Key = (u64, u64, u64, i64, i64, i64, i64);
     static SEEN: Mutex<Option<HashMap<Key, String>>> = Mutex::new(None);
     let key = |meta: &std::fs::Metadata| -> Key {
@@ -62,18 +64,40 @@ pub fn sha256_file_remembered(path: &Path) -> io::Result<String> {
             meta.ctime_nsec(),
         )
     };
-    let before = key(&std::fs::metadata(path)?);
-    if let Some(found) = SEEN
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .as_ref()
-        .and_then(|seen| seen.get(&before))
+    let is_settled = |meta: &std::fs::Metadata, now_secs: u64| -> bool {
+        // Require at least one full second between the file's mtime/ctime and
+        // the clock read before hashing (the "racy stat" guard): any future
+        // modification will receive a strictly newer ctime tick, and future
+        // timestamps (clock skew) are never cached.
+        let Ok(mtime) = u64::try_from(meta.mtime()) else {
+            return false;
+        };
+        let Ok(ctime) = u64::try_from(meta.ctime()) else {
+            return false;
+        };
+        now_secs.saturating_sub(mtime) >= 2 && now_secs.saturating_sub(ctime) >= 2
+    };
+    let before_now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .map(|d| d.as_secs());
+    let before_meta = std::fs::metadata(path)?;
+    let before = key(&before_meta);
+    if before_now.is_some_and(|now| is_settled(&before_meta, now))
+        && let Some(found) = SEEN
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .and_then(|seen| seen.get(&before))
     {
         return Ok(found.clone());
     }
     let sha256 = sha256_file(path)?;
-    // Remembered only when the file did not change while it was read.
-    if key(&std::fs::metadata(path)?) == before {
+    // Remembered only when the file did not change while it was read and both
+    // timestamps were already past the racy-stat window before the read began.
+    if before_now.is_some_and(|now| is_settled(&before_meta, now))
+        && key(&std::fs::metadata(path)?) == before
+    {
         SEEN.lock()
             .unwrap_or_else(|e| e.into_inner())
             .get_or_insert_with(HashMap::new)
@@ -150,6 +174,21 @@ mod tests {
             sha256_file_remembered(&file).unwrap(),
             sha256_bytes(b"other")
         );
+    }
+
+    #[test]
+    fn rapid_same_size_rewrites_within_one_tick_never_return_a_stale_hash() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("pinned");
+        for i in 0..100u32 {
+            let payload = format!("payload-{i:08}");
+            std::fs::write(&file, payload.as_bytes()).unwrap();
+            assert_eq!(
+                sha256_file_remembered(&file).unwrap(),
+                sha256_bytes(payload.as_bytes()),
+                "stale hash on iteration {i}"
+            );
+        }
     }
 
     #[test]

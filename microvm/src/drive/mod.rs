@@ -408,11 +408,20 @@ impl JobDrive {
             match drives::tree_out(programs, dir).await {
                 Ok(()) => {
                     // A tree the guest left with a link or a special file in
-                    // it is in out/tree as it was; its records are not made up.
+                    // it is in out/tree as it was; its records are not made up,
+                    // but refusal reasons (e.g. entry/payload bounds) are still
+                    // surfaced on `result.reason` so callers never see an opaque
+                    // "returned no tree" failure.
                     let out = dir.join(OUT_DIR).join(TREE_DIR);
-                    if let Ok(identity) = tree::identify(&out) {
-                        result.tree = identity.records().ok();
-                        result.tree_sha256 = Some(identity.sha256);
+                    match tree::identify(&out) {
+                        Ok(identity) => {
+                            result.tree = identity.records().ok();
+                            result.tree_sha256 = Some(identity.sha256);
+                        }
+                        Err(err) if result.reason.is_none() => {
+                            result.reason = Some(err.to_string());
+                        }
+                        Err(_) => {}
                     }
                 }
                 // The command's own failure, if any, says more.

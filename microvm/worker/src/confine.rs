@@ -5,9 +5,9 @@
 //!
 //! - **Landlock** handles every file access right and TCP bind and connect,
 //!   and scopes abstract Unix sockets and signals to the process. Reading
-//!   is allowed for the library, the kernel, the initramfs and the named
-//!   files, reading and writing for the named files and descriptors, and
-//!   `/dev/kvm` with its ioctls. Nothing else.
+//!   is allowed for the descriptors of the pinned library, kernel and
+//!   initramfs and the named files, reading and writing for the named files
+//!   and descriptors, and `/dev/kvm` with its ioctls. Nothing else.
 //! - **The syscall filter** allows what a VMM's threads need: I/O on open
 //!   descriptors (with `fallocate`, by which libkrun answers a guest's
 //!   discard and write-zeroes requests), memory, signals, futexes, epoll, time, and threads
@@ -56,8 +56,15 @@ const READ: u64 = ACCESS_FS_READ_FILE;
 const READ_WRITE: u64 = ACCESS_FS_READ_FILE | ACCESS_FS_WRITE_FILE;
 
 /// Applies Landlock and the syscall filter; returns the Landlock ABI.
-/// `read` and `write` are files, `write_fds` descriptors of files.
-pub fn apply(read: &[&Path], write: &[&Path], write_fds: &[i32]) -> io::Result<i64> {
+/// `read` and `write` are files, `read_fds` and `write_fds` descriptors of
+/// files: the pinned files the caller has already hashed are named by their
+/// descriptor, never by a path that could be replaced since it was read.
+pub fn apply(
+    read: &[&Path],
+    write: &[&Path],
+    read_fds: &[i32],
+    write_fds: &[i32],
+) -> io::Result<i64> {
     // SAFETY: a null attribute with the version flag only asks for the ABI.
     let abi = unsafe {
         libc::syscall(
@@ -102,6 +109,9 @@ pub fn apply(read: &[&Path], write: &[&Path], write_fds: &[i32]) -> io::Result<i
             Path::new("/dev/kvm"),
             READ_WRITE | ACCESS_FS_IOCTL_DEV,
         )?;
+        for &fd in read_fds {
+            allow_fd(rules, fd, READ)?;
+        }
         for &fd in write_fds {
             allow_fd(rules, fd, READ_WRITE)?;
         }

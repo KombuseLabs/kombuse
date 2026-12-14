@@ -1,0 +1,137 @@
+name: release-binaries
+
+# Builds prebuilt tarballs + SHA256SUMS for tagged CLI releases.
+# Tag format matches cargo-binstall metadata in each crate's Cargo.toml:
+#   kombuse-grindstone-cli-v<version>  -> grindstone
+#   kombuse-grndreport-v<version>      -> grndreport (self-contained bundled DuckDB)
+on:
+  push:
+    tags:
+      - "kombuse-grindstone-cli-v*"
+      - "kombuse-grndreport-v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      pkg: ${{ steps.meta.outputs.pkg }}
+      bin: ${{ steps.meta.outputs.bin }}
+      version: ${{ steps.meta.outputs.version }}
+      manifest: ${{ steps.meta.outputs.manifest }}
+      readme: ${{ steps.meta.outputs.readme }}
+      features: ${{ steps.meta.outputs.features }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve crate metadata and verify tag version matches Cargo.toml
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ github.ref_name }}"
+          case "$tag" in
+            kombuse-grindstone-cli-v*)
+              pkg="kombuse-grindstone-cli"
+              bin="grindstone"
+              manifest="grindstone/cli/Cargo.toml"
+              readme="grindstone/README.md"
+              features=""
+              version="${tag#kombuse-grindstone-cli-v}"
+              ;;
+            kombuse-grndreport-v*)
+              pkg="kombuse-grndreport"
+              bin="grndreport"
+              manifest="grndreport/Cargo.toml"
+              readme="grndreport/README.md"
+              features="--features bundled"
+              version="${tag#kombuse-grndreport-v}"
+              ;;
+            *)
+              echo "Unsupported release tag: $tag" >&2
+              exit 1
+              ;;
+          esac
+          manifest_version="$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["package"]["version"])' "$manifest")"
+          if [ "$manifest_version" != "$version" ]; then
+            echo "Tag version ($version) does not match $manifest ($manifest_version)" >&2
+            exit 1
+          fi
+          {
+            echo "pkg=$pkg"
+            echo "bin=$bin"
+            echo "version=$version"
+            echo "manifest=$manifest"
+            echo "readme=$readme"
+            echo "features=$features"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ needs.resolve.outputs.pkg }}-${{ matrix.target }}
+      - name: Build release binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          cargo build --release --target "${{ matrix.target }}" -p "${{ needs.resolve.outputs.pkg }}" --bin "${{ needs.resolve.outputs.bin }}" ${{ needs.resolve.outputs.features }}
+      - name: Package tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          cp "target/${{ matrix.target }}/release/${{ needs.resolve.outputs.bin }}" "$stage/"
+          cp LICENSE "$stage/LICENSE"
+          cp "${{ needs.resolve.outputs.readme }}" "$stage/README.md"
+          archive="${{ needs.resolve.outputs.bin }}-${{ github.ref_name }}-${{ matrix.target }}.tar.gz"
+          tar -C "$stage" -czf "$RUNNER_TEMP/$archive" .
+          echo "archive=$RUNNER_TEMP/$archive" >> "$GITHUB_OUTPUT"
+        id: pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: ${{ steps.pack.outputs.archive }}
+
+  publish:
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum *.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "${{ github.ref_name }}" *.tar.gz SHA256SUMS.txt \
+            --title "${{ needs.resolve.outputs.pkg }} v${{ needs.resolve.outputs.version }}" \
+            --generate-notes

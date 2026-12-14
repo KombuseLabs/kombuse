@@ -7,9 +7,12 @@
     reason = "the worker's standard error is its log, which the supervisor keeps"
 )]
 
-use std::ffi::{CString, c_char, c_int, c_void};
+use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::io::Seek as _;
+use std::os::fd::AsRawFd as _;
 use std::os::unix::ffi::OsStrExt as _;
-use std::path::Path;
+use std::os::unix::fs::OpenOptionsExt as _;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use microvm_krun_worker::{Config, KernelFormat, MAX_CONFIG, exit};
@@ -21,6 +24,28 @@ const KERNEL_FORMAT_RAW: u32 = 0;
 const KERNEL_FORMAT_ELF: u32 = 1;
 /// The highest optional feature libkrun 1.19.8 knows, `KRUN_FEATURE_INIT_BLOB`.
 const LAST_FEATURE: u64 = 11;
+
+/// Where this process finds a descriptor of its own by path, so that what was
+/// hashed and what is loaded are the same open file.
+#[cfg(target_os = "linux")]
+const FD_DIR: &str = "/proc/self/fd";
+#[cfg(not(target_os = "linux"))]
+const FD_DIR: &str = "/dev/fd";
+
+/// Open a pinned artifact once as a regular file without blocking on FIFOs.
+fn open_pinned_regular(path: &Path) -> std::io::Result<std::fs::File> {
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NONBLOCK)
+        .open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "not a regular file",
+        ));
+    }
+    Ok(file)
+}
 
 /// libkrun's functions, as the pinned 1.19.8 header declares them.
 struct Krun {
@@ -175,15 +200,33 @@ fn run() -> i32 {
             return exit::SETUP;
         }
     }
+    // Every pinned file is opened once as a regular file and hashed through
+    // that descriptor; the same descriptor is rewound, loaded and handed to
+    // libkrun, so the bytes hashed are the bytes used and no path is opened
+    // twice.
+    let mut pinned = Vec::with_capacity(3);
     for artifact in [&config.library, &config.kernel, &config.initramfs] {
-        let pinned = microvm_krun_worker::sha256_file(&artifact.path)
+        let Ok(mut file) = open_pinned_regular(&artifact.path) else {
+            eprintln!(
+                "{} cannot be read as a regular file",
+                artifact.path.display()
+            );
+            return exit::SETUP;
+        };
+        let pinned_hash = microvm_krun_worker::sha256_reader(&mut file)
             .is_ok_and(|actual| actual == artifact.sha256);
-        if !pinned {
+        if !pinned_hash {
             eprintln!("{} is not the pinned file", artifact.path.display());
             return exit::SETUP;
         }
+        if file.rewind().is_err() {
+            eprintln!("{} cannot be rewound", artifact.path.display());
+            return exit::SETUP;
+        }
+        pinned.push(file);
     }
-    let Some(library_path) = c_path(&config.library.path) else {
+    let pinned_fds: Vec<i32> = pinned.iter().map(std::fs::File::as_raw_fd).collect();
+    let Some(library_path) = c_path(&PathBuf::from(format!("{FD_DIR}/{}", pinned_fds[0]))) else {
         return exit::SETUP;
     };
     // SAFETY: a NUL-terminated path; the handle is never closed, since the
@@ -220,7 +263,7 @@ fn run() -> i32 {
         return exit::SETUP;
     }
     if let Some(confine) = &config.confine {
-        let status = confine_self(&config, confine);
+        let status = confine_self(&config, confine, &pinned_fds);
         if status != 0 {
             return status;
         }
@@ -233,7 +276,13 @@ fn run() -> i32 {
     {
         return exit::SETUP;
     }
-    match build(&krun, &config, console) {
+    let Some(kernel) = c_path(&PathBuf::from(format!("{FD_DIR}/{}", pinned_fds[1]))) else {
+        return exit::SETUP;
+    };
+    let Some(initramfs) = c_path(&PathBuf::from(format!("{FD_DIR}/{}", pinned_fds[2]))) else {
+        return exit::SETUP;
+    };
+    let result = match build(&krun, &config, console, &kernel, &initramfs) {
         Ok(ctx) => {
             // SAFETY: a configured context; it does not return while the VM
             // runs.
@@ -253,11 +302,17 @@ fn run() -> i32 {
             eprintln!("{call}: {rc}");
             exit::KRUN
         }
-    }
+    };
+    drop(pinned);
+    result
 }
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-fn confine_self(config: &Config, confine: &microvm_krun_worker::Confine) -> i32 {
+fn confine_self(
+    config: &Config,
+    confine: &microvm_krun_worker::Confine,
+    pinned_fds: &[i32],
+) -> i32 {
     use microvm_krun_worker::confine;
     let l = config.limits;
     if limit(libc::RLIMIT_AS, l.address_space_bytes)
@@ -267,17 +322,11 @@ fn confine_self(config: &Config, confine: &microvm_krun_worker::Confine) -> i32 
     {
         return exit::CONFINE;
     }
-    let read: Vec<&Path> = [
-        &config.library.path,
-        &config.kernel.path,
-        &config.initramfs.path,
-    ]
-    .into_iter()
-    .map(|p| p.as_path())
-    .chain(confine.read.iter().map(|p| p.as_path()))
-    .collect();
+    let read: Vec<&Path> = confine.read.iter().map(|p| p.as_path()).collect();
     let write: Vec<&Path> = confine.write.iter().map(|p| p.as_path()).collect();
-    let abi = match confine::apply(&read, &write, &confine.write_fds) {
+    // The pinned files are named by the descriptors that were hashed, not by
+    // a path that could have been replaced since.
+    let abi = match confine::apply(&read, &write, pinned_fds, &confine.write_fds) {
         Ok(abi) => abi,
         Err(err) => {
             eprintln!("confinement failed: {err}");
@@ -302,7 +351,11 @@ fn confine_self(config: &Config, confine: &microvm_krun_worker::Confine) -> i32 
 /// bounds a run there is the supervisor, which kills the worker past the
 /// time limit, and the lifetime pipe.
 #[cfg(target_os = "macos")]
-fn confine_self(config: &Config, confine: &microvm_krun_worker::Confine) -> i32 {
+fn confine_self(
+    config: &Config,
+    confine: &microvm_krun_worker::Confine,
+    pinned_fds: &[i32],
+) -> i32 {
     use microvm_krun_worker::seatbelt;
     let l = config.limits;
     let Some(address_space) = seatbelt::address_space_limit(l.address_space_bytes) else {
@@ -315,15 +368,15 @@ fn confine_self(config: &Config, confine: &microvm_krun_worker::Confine) -> i32 
         eprintln!("confinement failed: limits: {err}");
         return exit::CONFINE;
     }
-    let read: Vec<&Path> = [
-        &config.library.path,
-        &config.kernel.path,
-        &config.initramfs.path,
-    ]
-    .into_iter()
-    .map(|p| p.as_path())
-    .chain(confine.read.iter().map(|p| p.as_path()))
-    .collect();
+    let pinned: Vec<PathBuf> = pinned_fds
+        .iter()
+        .map(|fd| PathBuf::from(format!("{FD_DIR}/{fd}")))
+        .collect();
+    let read: Vec<&Path> = pinned
+        .iter()
+        .map(|p| p.as_path())
+        .chain(confine.read.iter().map(|p| p.as_path()))
+        .collect();
     let write: Vec<&Path> = confine.write.iter().map(|p| p.as_path()).collect();
     if let Err(err) = seatbelt::apply(&read, &write) {
         eprintln!("confinement failed: {err}");
@@ -338,7 +391,7 @@ fn confine_self(config: &Config, confine: &microvm_krun_worker::Confine) -> i32 
 }
 
 #[cfg(not(any(all(target_os = "linux", target_arch = "x86_64"), target_os = "macos")))]
-fn confine_self(_: &Config, _: &microvm_krun_worker::Confine) -> i32 {
+fn confine_self(_: &Config, _: &microvm_krun_worker::Confine, _: &[i32]) -> i32 {
     eprintln!("confinement is built for Linux x86_64 and macOS only");
     exit::CONFINE
 }
@@ -376,7 +429,13 @@ fn watch(probes: Option<microvm_krun_worker::Confine>) {
 }
 
 /// The VM, configured; `Err` names the call that refused and its result.
-fn build(krun: &Krun, config: &Config, console: c_int) -> Result<u32, (&'static str, i32)> {
+fn build(
+    krun: &Krun,
+    config: &Config,
+    console: c_int,
+    kernel: &CStr,
+    initramfs: &CStr,
+) -> Result<u32, (&'static str, i32)> {
     let ok = |name: &'static str, rc: i32| if rc < 0 { Err((name, rc)) } else { Ok(rc) };
     // SAFETY: every call is libkrun's own, with the context it returned,
     // NUL-terminated strings that live across the call, and descriptors the
@@ -434,8 +493,6 @@ fn build(krun: &Krun, config: &Config, console: c_int) -> Result<u32, (&'static 
                 )?;
             }
         }
-        let kernel = c_path(&config.kernel.path).ok_or(("the kernel's path", -1))?;
-        let initramfs = c_path(&config.initramfs.path).ok_or(("the initramfs' path", -1))?;
         let cmdline =
             CString::new(config.cmdline.as_str()).map_err(|_| ("the command line", -1))?;
         let format = match config.kernel_format {

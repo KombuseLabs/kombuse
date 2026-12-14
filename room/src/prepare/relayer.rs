@@ -47,6 +47,11 @@ struct Next {
     format: String,
     request_id: String,
     prepared: Prepared,
+    /// Paths inside the copy that the replaced record named and this record
+    /// does not: persisted here so recovery after `prepared.json` was renamed
+    /// into place still removes superseded files.
+    #[serde(default)]
+    superseded: Vec<PathBuf>,
 }
 
 /// What [`recover`] found.
@@ -150,12 +155,18 @@ pub async fn relayer(
     next.config.caller = current.caller.clone();
     next.config.ssh = current.ssh.clone();
     next.config.keygen = current.keygen.clone();
+    let kept = self::named(&next);
+    let superseded = self::named(&old)
+        .into_iter()
+        .filter(|p| p.starts_with(&directory) && !kept.contains(p))
+        .collect();
     stage(
         &directory,
         &Next {
             format: FORMAT.into(),
             request_id: request_id.into(),
             prepared: next,
+            superseded,
         },
     )?;
     killed_at("staged")?;
@@ -210,11 +221,17 @@ pub fn recover(directory: &Path) -> Result<Recovered> {
         "{}: unsupported format",
         path.display()
     );
-    let committed = workspace(&directory)?.join("workspace.json").exists()
-        && status(&directory)?
-            .receipts
-            .get(&next.request_id)
-            .is_some_and(|r| r.action == "relayer" && r.error.is_none());
+    // If `promote` was killed between renaming `prepared.json` and removing
+    // `NEXT`, the staged record is already in place (including for a copy that
+    // has never started and therefore has no workspace receipt yet).
+    let promoted =
+        serde_json::to_value(load(&directory)?)? == serde_json::to_value(&next.prepared)?;
+    let committed = promoted
+        || (workspace(&directory)?.join("workspace.json").exists()
+            && status(&directory)?
+                .receipts
+                .get(&next.request_id)
+                .is_some_and(|r| r.action == "relayer" && r.error.is_none()));
     if committed {
         let old = load(&directory)?;
         promote(&directory, &old)?;
@@ -252,10 +269,14 @@ fn promote(directory: &Path, old: &Prepared) -> Result<()> {
         .set_modified(prepared)?;
     fs::rename(&temp, directory.join("prepared.json"))?;
     fs::File::open(directory)?.sync_all()?;
+    killed_at("promoted")?;
     fs::remove_file(directory.join(NEXT))?;
     fs::File::open(directory)?.sync_all()?;
     let kept = named(&next.prepared);
-    for path in named(old) {
+    for path in named(old)
+        .into_iter()
+        .chain(next.superseded.iter().cloned())
+    {
         if path.starts_with(directory) && !kept.contains(&path) {
             match fs::remove_file(&path) {
                 Ok(()) => {}

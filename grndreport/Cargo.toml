@@ -1,0 +1,73 @@
+[package]
+name = "kombuse-grndreport"
+version = "0.2.1"
+edition = "2021"
+description = "Reads grindstone datasets with DuckDB: usage reports (text, Markdown for agents, self-contained HTML, JSON), per-session tables of catalogued metrics, schema checks against grindstone's contract, and value comparisons with other analytics"
+license = "MIT"
+homepage = "https://kombuse.dev/products/kombuse"
+repository = "https://github.com/KombuseLabs/kombuse"
+readme = "README.md"
+keywords = ["duckdb", "parquet", "analytics", "claude-code", "agents"]
+categories = ["command-line-utilities", "development-tools"]
+# The packaged crate holds the library, binary, and build script only;
+# integration tests read grindstone's fixtures, which stay in the repository.
+include = ["/Cargo.toml", "/README.md", "/LICENSE", "/build.rs", "/src/**/*.rs"]
+# The binary is named `grndreport`, not after the package.
+autobins = false
+
+# Published as kombuse-grndreport; the library and binary keep `grndreport`.
+[lib]
+name = "grndreport"
+
+[features]
+default = ["duckdb", "fs"]
+# Reading datasets from Parquet, `schema`, `compare` and the binary. Without
+# it the library still computes reports and session tables on rows it is
+# handed, e.g. sessions grindstone derived in memory (`derived`).
+duckdb = ["dep:duckdb"]
+# Read transcript roots on disk into a dataset (`derived::from_roots`),
+# through grindstone's `fs`, compressed Codex rollouts included.
+fs = ["grindstone/fs", "grindstone/zstd"]
+# Compile DuckDB into the binary (slow to build, self-contained). Without it
+# libduckdb-sys downloads the prebuilt library (see ../.cargo/config.toml)
+# and the binary finds it by rpath in the build's target directory.
+bundled = ["duckdb", "duckdb/bundled"]
+
+[[bin]]
+name = "grndreport"
+path = "src/main.rs"
+required-features = ["duckdb"]
+doc = false
+
+[dependencies]
+anyhow = "1"
+chrono = "0.4"
+chrono-tz = "0.10"
+clap = { version = "4", features = ["derive"] }
+# The binary answers `describe --json` with its command line (describe/1).
+describe = { package = "kombuse-describe", path = "../describe", version = "0.1.0" }
+# grindstone's arrow major follows the one this DuckDB builds on.
+duckdb = { version = "=1.10505.0", optional = true }
+grindstone = { package = "kombuse-grindstone", path = "../grindstone", version = "0.7.0", default-features = false }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[dev-dependencies]
+arrow = "58"
+# The tests derive the synthetic transcripts in grindstone/tests/fixtures,
+# compressed Codex rollouts among them.
+grindstone = { package = "kombuse-grindstone", path = "../grindstone", version = "0.7.0", default-features = false, features = ["zstd"] }
+parquet = { version = "58", features = ["arrow"] }
+tempfile = "3"
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/{ name }-v{ version }/{ bin }-{ name }-v{ version }-{ target }.tar.gz"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.docs.rs]
+# Build library docs offline without linking or compiling DuckDB C++ on docs.rs.
+no-default-features = true
+features = ["fs"]

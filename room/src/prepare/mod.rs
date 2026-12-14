@@ -28,7 +28,7 @@ mod upgrade;
 pub use access::{Connection, connection, shell};
 pub use access_runtime::AccessRuntime;
 pub use lifecycle::*;
-pub use make::{checked, pin, prepare, write};
+pub use make::{checked, pin, prepare, prepare_with_origins, write};
 pub use microvm::workspace::Request;
 pub use pins::{Pin, pins};
 pub use relayer::relayer;
@@ -72,10 +72,16 @@ pub struct Prepared {
     pub definition: room::definition::Resolved,
     /// Original project root used for change reporting, never a live mount.
     pub project: PathBuf,
-    /// Where the project came from when it is a clone (`room::clone`); its
-    /// `.git` is then imported and checked in with the project.
+    /// Where the project came from when it is a single-repository clone
+    /// (`room::clone`); its `.git` is then imported and checked in with the
+    /// project.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<room::import::Origin>,
+    /// Where the project's repositories came from when it is a multi-repository
+    /// (or subdirectory) clone (`room::clone`); each repository's `.git` is
+    /// imported and checked in with the project.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub origins: Vec<room::import::Origin>,
     /// Frozen creation input consumed by the generic workspace crate.
     pub creation: microvm::workspace::Creation,
     /// Explicit machine, access and caller inputs.

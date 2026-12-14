@@ -158,7 +158,7 @@ where
     W: Write + Send + 'static,
 {
     let writer = Arc::new(Mutex::new(writer));
-    let streams: Arc<Mutex<HashMap<u32, TcpStream>>> = Arc::default();
+    let streams: Arc<Mutex<HashMap<u32, Arc<Mutex<TcpStream>>>>> = Arc::default();
     let next = Arc::new(AtomicU32::new(1));
     for (port, listener) in listeners {
         let (writer, streams, next) =
@@ -177,9 +177,13 @@ where
                     if all.len() >= 128 {
                         continue;
                     }
-                    all.insert(id, mine);
+                    all.insert(id, Arc::new(Mutex::new(mine)));
                 }
                 if send(&writer, id, Kind::Open, &port.to_le_bytes()).is_err() {
+                    streams
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .remove(&id);
                     return;
                 }
                 let writer = Arc::clone(&writer);
@@ -216,7 +220,7 @@ fn upward<W: Write>(mut client: TcpStream, id: u32, writer: &Mutex<W>) {
 /// What the host sends, to the guest's clients.
 fn downward<L: Read, W: Write + Send + 'static>(
     mut link: L,
-    streams: &Mutex<HashMap<u32, TcpStream>>,
+    streams: &Mutex<HashMap<u32, Arc<Mutex<TcpStream>>>>,
     writer: &Arc<Mutex<W>>,
     incoming: &[u16],
 ) {
@@ -230,28 +234,53 @@ fn downward<L: Read, W: Write + Send + 'static>(
         if link.read_exact(&mut payload[..length]).is_err() {
             return;
         }
-        let mut streams = streams.lock().unwrap_or_else(|e| e.into_inner());
         match header.kind {
             Kind::Data => {
-                if let Some(client) = streams.get_mut(&header.stream)
-                    && client.write_all(&payload[..length]).is_err()
-                {
-                    streams.remove(&header.stream);
+                // Clone out the per-stream handle and drop the map lock before
+                // writing so a stalled client never blocks accept threads.
+                let client = streams
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .get(&header.stream)
+                    .cloned();
+                if let Some(client) = client {
+                    let failed = client
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .write_all(&payload[..length])
+                        .is_err();
+                    if failed {
+                        streams
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .remove(&header.stream);
+                    }
                 }
             }
             Kind::End => {
-                if let Some(client) = streams.remove(&header.stream) {
-                    let _ = client.shutdown(Shutdown::Write);
+                let client = streams
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(&header.stream);
+                if let Some(client) = client {
+                    let _ = client
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .shutdown(Shutdown::Write);
                 }
             }
             Kind::Open => {
                 let port = (length == 2).then(|| u16::from_le_bytes([payload[0], payload[1]]));
-                if header.stream & HOST_STREAM == 0 || streams.contains_key(&header.stream) {
-                    return;
-                }
-                if streams.len() >= 128 {
-                    let _ = send(writer, header.stream, Kind::End, &[]);
-                    continue;
+                {
+                    let all = streams.lock().unwrap_or_else(|e| e.into_inner());
+                    if header.stream & HOST_STREAM == 0 || all.contains_key(&header.stream) {
+                        return;
+                    }
+                    if all.len() >= 128 {
+                        drop(all);
+                        let _ = send(writer, header.stream, Kind::End, &[]);
+                        continue;
+                    }
                 }
                 let client = port
                     .filter(|port| incoming.contains(port))
@@ -265,9 +294,21 @@ fn downward<L: Read, W: Write + Send + 'static>(
                 if let Some(client) =
                     client.and_then(|client| client.try_clone().ok().map(|mine| (client, mine)))
                 {
-                    streams.insert(header.stream, client.1);
-                    let writer = Arc::clone(writer);
-                    std::thread::spawn(move || upward(client.0, header.stream, &writer));
+                    let inserted = {
+                        let mut all = streams.lock().unwrap_or_else(|e| e.into_inner());
+                        if all.len() >= 128 || all.contains_key(&header.stream) {
+                            false
+                        } else {
+                            all.insert(header.stream, Arc::new(Mutex::new(client.1)));
+                            true
+                        }
+                    };
+                    if inserted {
+                        let writer = Arc::clone(writer);
+                        std::thread::spawn(move || upward(client.0, header.stream, &writer));
+                    } else {
+                        let _ = send(writer, header.stream, Kind::End, &[]);
+                    }
                 } else {
                     let _ = send(writer, header.stream, Kind::End, &[]);
                 }
@@ -332,5 +373,46 @@ mod tests {
         let mut answer = String::new();
         client.read_to_string(&mut answer).unwrap();
         assert_eq!(answer, "pong");
+    }
+
+    #[test]
+    fn a_stalled_downward_write_does_not_block_accepting_new_connections() {
+        use std::os::unix::net::UnixStream;
+        use std::time::Duration;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let (guest, mut host) = UnixStream::pair().unwrap();
+        host.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        serve_listeners(vec![(port, listener)], guest.try_clone().unwrap(), guest);
+
+        // First client connects and never reads so downward blocks on write_all.
+        let _stalled = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        let mut header = [0u8; HEADER];
+        host.read_exact(&mut header).unwrap();
+        let first = Header::decode(header).unwrap();
+        assert_eq!(first.kind, Kind::Open);
+        let mut port_bytes = [0u8; 2];
+        host.read_exact(&mut port_bytes).unwrap();
+
+        // Feed frames from a background thread until downward blocks in write_all.
+        let mut host_writer = host.try_clone().unwrap();
+        let stream_id = first.stream;
+        std::thread::spawn(move || {
+            let chunk = vec![b'x'; MAX_PAYLOAD];
+            let data = frame(stream_id, Kind::Data, &chunk);
+            for _ in 0..256 {
+                if host_writer.write_all(&data).is_err() {
+                    break;
+                }
+            }
+        });
+        std::thread::sleep(Duration::from_millis(100));
+
+        // A second connection must still be accepted and emit its Open frame.
+        let _second = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        host.read_exact(&mut header).unwrap();
+        let opened = Header::decode(header).unwrap();
+        assert_eq!(opened.kind, Kind::Open);
+        assert_ne!(opened.stream, first.stream);
     }
 }

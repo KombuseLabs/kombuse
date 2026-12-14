@@ -62,6 +62,39 @@ pub fn shell(path: &Path) -> Result<String> {
     out.push('\'');
     Ok(out)
 }
+/// Atomically publish `bytes` at `path` at most once; if `path` already exists
+/// with identical bytes it is accepted, while different bytes fail closed as a
+/// conflict. Writing to a private sibling temporary file and hard-linking it
+/// into place ensures concurrent callers never observe a half-written file and
+/// retries after a mid-materialization crash succeed cleanly.
+fn write_or_verify(path: &Path, bytes: &[u8], mode: u32, what: &str) -> Result<()> {
+    if path.exists() {
+        ensure!(fs::read(path)? == bytes, "conflicting {what}");
+        return Ok(());
+    }
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .context("invalid target file name")?;
+    let temporary = path.with_file_name(format!(
+        ".{name}.{}-{}.tmp",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    write(&temporary, bytes, mode)?;
+    let linked = fs::hard_link(&temporary, path);
+    let _ = fs::remove_file(&temporary);
+    match linked {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            ensure!(fs::read(path)? == bytes, "conflicting {what}");
+            Ok(())
+        }
+        Err(error) => Err(error.into()),
+    }
+}
 /// Materialize strict per-generation SSH configuration from fresh workspace keys.
 pub fn connection(directory: &Path, commands: &impl Commands) -> Result<Connection> {
     let directory = fs::canonicalize(directory)?;
@@ -80,18 +113,20 @@ pub fn connection(directory: &Path, commands: &impl Commands) -> Result<Connecti
         s.generation
     );
     let config = editor.join(format!("ssh-{}.config", s.generation));
-    if !config.exists() {
-        let known = editor.join(format!("known-hosts-{}", s.generation));
+    let known = editor.join(format!("known-hosts-{}", s.generation));
+    if !config.exists() || !known.exists() {
         let public = fs::read_to_string(directory.join("inputs/host-key.pub"))?;
         let parts: Vec<_> = public.split_whitespace().collect();
         ensure!(
             parts.len() >= 2 && parts[0] == "ssh-ed25519",
             "invalid workspace host key"
         );
-        write(
+        let known_text = format!("{host} {} {}\n", parts[0], parts[1]);
+        write_or_verify(
             &known,
-            format!("{host} {} {}\n", parts[0], parts[1]).as_bytes(),
+            known_text.as_bytes(),
             0o600,
+            "workspace known-hosts",
         )?;
         let mut prefix = String::new();
         for arg in commands.prefix(&directory, "connect") {
@@ -120,7 +155,7 @@ pub fn connection(directory: &Path, commands: &impl Commands) -> Result<Connecti
             quoted(&directory.join("inputs/client-key"))?,
             quoted(&known)?
         );
-        write(&config, text.as_bytes(), 0o600)?;
+        write_or_verify(&config, text.as_bytes(), 0o600, "workspace SSH config")?;
     }
     Ok(Connection {
         host,
@@ -176,4 +211,24 @@ pub(crate) async fn layer(
             .await?;
     fs::remove_dir_all(root)?;
     Ok(artifact)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn write_or_verify_is_atomic_idempotent_and_rejects_conflicts() {
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("ssh-1.config");
+        let bytes = b"Host test\n StrictHostKeyChecking yes\n";
+        write_or_verify(&target, bytes, 0o600, "test config").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), bytes);
+        // Identical retry / concurrent winner succeeds without EEXIST.
+        write_or_verify(&target, bytes, 0o600, "test config").unwrap();
+        // Conflicting content fails closed.
+        assert!(write_or_verify(&target, b"other", 0o600, "test config").is_err());
+        // No temp files left behind.
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
 }

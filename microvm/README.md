@@ -94,9 +94,9 @@ What a run needs on the host, by part:
 - images (feature `image`): Docker and squashfs-tools (`mksquashfs`),
   from `PATH` or pinned in the setup (`mksquashfs`; on macOS Homebrew's
   `squashfs`, pinned);
-- an egress only: `fence` 0.3.0 or newer (0.3.1 or newer on macOS), a
-  separate companion binary that provides `fence proxy` (not yet bundled
-  or published in this repository). Runs without a network grant, and all
+- an egress only: [`fence`](../fence) 0.3.0 or newer (0.3.1 or newer on
+  macOS), built from this repository (`cargo install --path fence`), which
+  provides `fence proxy`. Runs without a network grant, and all
   offline/stand-in tests, do not need it.
 
 ## What works

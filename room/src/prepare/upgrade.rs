@@ -648,4 +648,29 @@ async fn a_copy_never_started_takes_new_layers_into_its_record_alone() {
     );
     assert!(copy.join("relayer-relayer-1").exists());
     assert!(!copy.join("relayer-relayer-2").exists());
+
+    // Killed after prepared.json was renamed over the old record but before NEXT
+    // was unlinked: recover must report Finished (never RolledBack) and clean up
+    // superseded files from the prior relayer.
+    super::relayer::KILL.with(|k| k.set(Some("promoted")));
+    let killed = super::relayer(
+        &copy,
+        "relayer-3",
+        &Editor { commit: NEW },
+        &current(&copy, "d"),
+    )
+    .await;
+    super::relayer::KILL.with(|k| k.set(None));
+    assert!(killed.is_err());
+    assert_eq!(
+        super::relayer::recover(&copy).unwrap(),
+        super::relayer::Recovered::Finished("relayer-3".into())
+    );
+    assert_eq!(
+        lifecycle::load(&copy).unwrap().config.caller["editor_commit"],
+        "d"
+    );
+    assert!(!copy.join(super::relayer::NEXT).exists());
+    assert!(!copy.join("relayer-relayer-1").exists());
+    assert!(copy.join("relayer-relayer-3").exists());
 }

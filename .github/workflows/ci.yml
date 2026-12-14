@@ -10,24 +10,48 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - name: Free runner disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Refresh libduckdb-sys download cache
+        run: rm -rf target/debug/build/libduckdb-sys* target/release/build/libduckdb-sys*
       - name: Check workspace formatting
         run: cargo fmt --all -- --check
-      - name: Test workspace members (all features)
-        run: cargo test --workspace --all-features
+      - name: Test workspace members
+        run: cargo test --workspace
+      - name: Test diagrams (all features)
+        run: cargo test -p kombuse-diagrams --all-features
       - name: Test diagrams (no default features)
         run: cargo test -p kombuse-diagrams --no-default-features
+      - name: Test grindstone library (no default features)
+        run: cargo test -p kombuse-grindstone --no-default-features
+      - name: Test grindstone library (all features)
+        run: cargo test -p kombuse-grindstone --all-features
+      - name: Test grndreport (no DuckDB)
+        run: cargo test -p kombuse-grndreport --no-default-features
       - name: Clippy workspace members
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Clippy diagrams (all features)
+        run: cargo clippy -p kombuse-diagrams --all-targets --all-features -- -D warnings
+      - name: Clippy grindstone (all features)
+        run: cargo clippy -p kombuse-grindstone --all-targets --all-features -- -D warnings
+      - name: Check fence formatting
+        run: cargo fmt --manifest-path fence/Cargo.toml -- --check
+      - name: Test fence
+        run: cargo test --locked --manifest-path fence/Cargo.toml
+      - name: Clippy fence
+        run: cargo clippy --locked --manifest-path fence/Cargo.toml --all-targets -- -D warnings
       - name: Check microvm formatting
         run: cargo fmt --manifest-path microvm/Cargo.toml --all -- --check
       - name: Test microvm (all features)

@@ -34,7 +34,7 @@ use crate::hash::{self, Sha256};
 /// The most bytes all files of a tree may hold together.
 pub const MAX_BYTES: usize = 256 * 1024 * 1024;
 /// The most entries, directories and files, a tree may hold.
-pub const MAX_ENTRIES: usize = 4096;
+pub const MAX_ENTRIES: usize = 65_536;
 /// The longest target a link in a tree may have, in bytes.
 pub const MAX_LINK: usize = 4096;
 /// The longest relative path in a tree, in bytes.

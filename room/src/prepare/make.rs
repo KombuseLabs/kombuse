@@ -67,6 +67,123 @@ fn not_here(said: &str, image: &str) -> Option<String> {
         .then(|| format!("This image is not on this machine. Run: docker pull {image}"))
 }
 
+/// Resolve `path` by canonicalizing its deepest existing ancestor and
+/// re-attaching the non-existent tail. Refuses `..` components inside the
+/// non-existent tail so symlinked or non-normalized paths cannot hide that a
+/// preparation directory lies inside the imported project.
+fn resolved(path: &Path) -> Result<std::path::PathBuf> {
+    let mut cur = path.to_path_buf();
+    let mut tail = Vec::new();
+    loop {
+        match fs::canonicalize(&cur) {
+            Ok(mut real) => {
+                for seg in tail.into_iter().rev() {
+                    real.push(seg);
+                }
+                return Ok(real);
+            }
+            Err(_) => {
+                let Some(last) = cur.components().next_back() else {
+                    return Ok(path.to_path_buf());
+                };
+                match last {
+                    std::path::Component::Normal(name) => {
+                        tail.push(name.to_os_string());
+                        if !cur.pop() {
+                            return Ok(path.to_path_buf());
+                        }
+                    }
+                    std::path::Component::CurDir => {
+                        if !cur.pop() {
+                            return Ok(path.to_path_buf());
+                        }
+                    }
+                    std::path::Component::ParentDir => {
+                        anyhow::bail!(
+                            "preparation directory contains unresolved parent traversal: {}",
+                            path.display()
+                        );
+                    }
+                    std::path::Component::RootDir | std::path::Component::Prefix(_) => {
+                        return Ok(path.to_path_buf());
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Validate that cloned repository origins match the on-disk `.git` directories
+/// in `project` and do not collide or escape the project tree.
+fn validate_origins(
+    project: &Path,
+    origin: Option<&room::import::Origin>,
+    origins: &[room::import::Origin],
+) -> Result<()> {
+    ensure!(
+        !(origin.is_some() && !origins.is_empty()),
+        "cannot specify both a single origin and multi-repository origins"
+    );
+    if origin.is_some() {
+        ensure!(project.join(".git").is_dir(), "a clone's tree has no .git");
+        return Ok(());
+    }
+    if origins.is_empty() {
+        return Ok(());
+    }
+    ensure!(origins.len() <= 16, "too many cloned repository origins");
+    let mut seen: Vec<Vec<&str>> = Vec::with_capacity(origins.len());
+    for entry in origins {
+        match entry.path.as_deref() {
+            None => {
+                ensure!(
+                    origins.len() == 1,
+                    "multi-repository origins must each declare a relative path"
+                );
+                ensure!(project.join(".git").is_dir(), "a clone's tree has no .git");
+            }
+            Some(rel) => {
+                ensure!(
+                    !rel.is_empty()
+                        && rel.len() <= 128
+                        && !rel.starts_with('/')
+                        && !rel.ends_with('/')
+                        && !rel.contains(['\\', '\0'])
+                        && !rel.bytes().any(|b| b.is_ascii_control()),
+                    "invalid cloned repository path {rel:?}"
+                );
+                let parts: Vec<&str> = rel.split('/').collect();
+                ensure!(
+                    (1..=4).contains(&parts.len())
+                        && parts.iter().all(|c| {
+                            !c.is_empty()
+                                && *c != "."
+                                && *c != ".."
+                                && *c != ".git"
+                                && !c.starts_with('-')
+                                && !room::import::is_excluded_name(c, true)
+                        }),
+                    "invalid cloned repository path {rel:?}"
+                );
+                for prev in &seen {
+                    let overlap = prev.len().min(parts.len());
+                    ensure!(
+                        prev[..overlap] != parts[..overlap],
+                        "cloned repository paths overlap: {rel:?} and {:?}",
+                        prev.join("/")
+                    );
+                }
+                seen.push(parts);
+                ensure!(
+                    project.join(rel).join(".git").is_dir(),
+                    "cloned repository {rel:?} has no .git"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Prepare a frozen project/profile without starting its workspace session.
 /// `directory` must not exist. Partial failures retain evidence but no prepared record.
 /// `origin` says that `project` is the tree of a clone (`room::clone`), whose
@@ -75,6 +192,21 @@ pub async fn prepare(
     definition: room::definition::Resolved,
     project: &Path,
     origin: Option<&room::import::Origin>,
+    config: Config,
+    caller: &impl Caller,
+    directory: &Path,
+) -> Result<Prepared> {
+    prepare_with_origins(definition, project, origin, &[], config, caller, directory).await
+}
+
+/// [`prepare`], also accepting multi-repository clone `origins` (each naming
+/// its relative subdirectory under `project`, whose `.git` is imported and
+/// checked in).
+pub async fn prepare_with_origins(
+    definition: room::definition::Resolved,
+    project: &Path,
+    origin: Option<&room::import::Origin>,
+    origins: &[room::import::Origin],
     config: Config,
     caller: &impl Caller,
     directory: &Path,
@@ -92,13 +224,10 @@ pub async fn prepare(
     let directory = std::path::absolute(directory)?;
     let project = fs::canonicalize(project)?;
     ensure!(
-        !directory.starts_with(&project),
+        !resolved(&directory)?.starts_with(&project),
         "preparation must be outside the imported project"
     );
-    ensure!(
-        origin.is_none() || project.join(".git").is_dir(),
-        "a clone's tree has no .git"
-    );
+    validate_origins(&project, origin, origins)?;
     caller.check().await?;
     config.ssh.read(32 * 1024 * 1024)?;
     config.keygen.read(32 * 1024 * 1024)?;
@@ -173,8 +302,10 @@ pub async fn prepare(
         files.insert(name, pin(&path)?);
     }
     access::keys(&config.keygen.path, &inputs, &mut files).await?;
+    let is_clone = origin.is_some() || !origins.is_empty();
     let mut source = room::import::Source::register(&project, "environment")?;
     source.origin = origin.cloned();
+    source.origins = origins.to_vec();
     let tree_path = directory.join("project");
     let report = room::import::copy(&source, &tree_path)?;
     write(
@@ -223,7 +354,7 @@ pub async fn prepare(
         session,
         import,
         project_path: "/workspace".into(),
-        exclude: room::import::exclusions(origin)
+        exclude: room::import::exclusions_for_clone(is_clone)
             .map(str::to_string)
             .collect(),
         incoming_ports: definition.plan.forward_ports.clone(),
@@ -241,6 +372,7 @@ pub async fn prepare(
         definition,
         project,
         origin: origin.cloned(),
+        origins: origins.to_vec(),
         creation: microvm::workspace::Creation { profile, tree },
         config,
         guest_env: env,
@@ -273,5 +405,23 @@ mod image_tests {
             Some("This image is not on this machine. Run: docker pull x")
         );
         assert!(not_here("Cannot connect to the Docker daemon", image).is_none());
+    }
+
+    #[test]
+    fn resolved_detects_symlinked_preparation_directory_inside_project_and_rejects_unresolved_dotdot()
+     {
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("project");
+        std::fs::create_dir(&project).unwrap();
+        let link = dir.path().join("link-to-project");
+        std::os::unix::fs::symlink(&project, &link).unwrap();
+        let project_real = std::fs::canonicalize(&project).unwrap();
+        let through_link = super::resolved(&link.join("nested/prep")).unwrap();
+        assert!(
+            through_link.starts_with(&project_real),
+            "expected {through_link:?} inside {project_real:?}"
+        );
+        // Unresolved `..` inside a non-existent segment fails closed.
+        assert!(super::resolved(&dir.path().join("missing/../project/prep")).is_err());
     }
 }

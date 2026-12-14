@@ -5,6 +5,8 @@
 This repository publishes Rust libraries and command-line tools from Kombuse Labs,
 including security-sensitive isolation, local IPC, and software-update components:
 
+- `kombuse-fence`
+  (bubblewrap/Landlock/seccomp sandboxing and host-allowlist egress proxy)
 - `kombuse-microvm`, `kombuse-microvm-guest`, `kombuse-microvm-krun-worker`
   (microVM launch, guest init, Landlock/seccomp/Seatbelt confinement, egress wiring)
 - `kombuse-room`

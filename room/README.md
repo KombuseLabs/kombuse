@@ -46,11 +46,11 @@ image and the layers (e2fsprogs and `mksquashfs` are taken from the
 runtime's setup when it pins them, else from `PATH`), the pinned OpenSSH client and `ssh-keygen` of the access runtime
 ([`contracts/room-access-1.md`](contracts/room-access-1.md), which also
 says how `tools/access.py` builds its guest files for either
-architecture), and `fence` (a separate companion binary providing
-`fence proxy`, not yet published in this repository) only for a workspace
-with a network grant and for a clone, whose run reaches GitHub through
-it. Runs without a network grant and all offline tests do not need `fence`.
-The README of kombuse-microvm lists the details.
+architecture), and [`fence`](../fence) (`cargo install --path fence`,
+providing `fence proxy`) only for a workspace with a network grant and for
+a clone, whose run reaches GitHub through it. Runs without a network grant
+and all offline tests do not need `fence`. The README of kombuse-microvm
+lists the details.
 
 ## What works today
 

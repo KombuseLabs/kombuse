@@ -1,0 +1,5 @@
+[env]
+# grndreport links DuckDB. libduckdb-sys downloads the prebuilt library once
+# into target/duckdb-download and links it by rpath; build grndreport with
+# `--features bundled` to compile DuckDB into the binary instead.
+DUCKDB_DOWNLOAD_LIB = "1"

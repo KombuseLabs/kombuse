@@ -38,7 +38,12 @@ fn sha256_bytes(bytes: &[u8]) -> String {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Origin {
-    /// The repository, `https://github.com/<owner>/<name>.git`.
+    /// Relative subdirectory inside the workspace tree for multi-repository
+    /// clones; absent means the repository is checked out at the root.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// The repository's canonical HTTPS URL (for example
+    /// `https://github.com/<owner>/<name>.git`).
     pub url: String,
     /// The branch, tag or commit asked for; absent: the default branch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -72,10 +77,15 @@ pub struct Source {
     pub label: String,
     /// Consumer source kind.
     pub kind: String,
-    /// Where the tree came from, when it is a clone; its `.git` is then
-    /// imported too.
+    /// Where the tree came from, when it is a single-repository clone; its
+    /// `.git` is then imported too.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<Origin>,
+    /// Where the repositories in the tree came from, when it is a
+    /// multi-repository (or subdirectory) clone; each repository's `.git` is
+    /// imported too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub origins: Vec<Origin>,
 }
 impl Source {
     /// Bind an owned directory by its filesystem identity.
@@ -98,6 +108,7 @@ impl Source {
             label,
             kind: kind.into(),
             origin: None,
+            origins: Vec::new(),
         })
     }
     /// Reopen only the same registered directory, rejecting replacement.
@@ -146,6 +157,16 @@ pub const EXCLUSIONS: &[&str] = &[
 /// `.git`, a directory never does.
 pub fn exclusions(origin: Option<&Origin>) -> impl Iterator<Item = &'static str> {
     patterns(origin.is_some())
+}
+/// The exclusions of a cloned (`is_clone == true`, keeping `.git`) or plain
+/// directory source.
+pub fn exclusions_for_clone(is_clone: bool) -> impl Iterator<Item = &'static str> {
+    patterns(is_clone)
+}
+/// Whether a single filename component `name` matches the import exclusion
+/// patterns (for a cloned source when `clone` is `true`).
+pub fn is_excluded_name(name: &str, clone: bool) -> bool {
+    excluded(name, clone)
 }
 fn patterns(clone: bool) -> impl Iterator<Item = &'static str> {
     EXCLUSIONS
@@ -227,6 +248,10 @@ fn open_at(parent: &File, name: &str) -> io::Result<File> {
     }
     Ok(unsafe { File::from_raw_fd(fd) })
 }
+/// Maximum number of filesystem entries imported into one project tree
+/// (aligned with `microvm::tree::MAX_ENTRIES`).
+pub const MAX_ENTRIES: usize = 65_536;
+
 /// The names in the directory `dir` is open on, read from that descriptor;
 /// `taken` entries of the project's bound are used already.
 #[cfg(target_os = "linux")]
@@ -234,7 +259,7 @@ fn names(dir: &File, taken: usize) -> io::Result<Vec<std::ffi::OsString>> {
     // /proc/self/fd names the already-open directory.
     let mut names = Vec::new();
     for entry in std::fs::read_dir(format!("/proc/self/fd/{}", dir.as_raw_fd()))? {
-        if names.len() + taken >= 4096 {
+        if names.len() + taken >= MAX_ENTRIES {
             return Err(invalid("project exceeds entry bound"));
         }
         names.push(entry?.file_name());
@@ -284,7 +309,7 @@ fn names(dir: &File, taken: usize) -> io::Result<Vec<std::ffi::OsString>> {
         if name == b"." || name == b".." {
             continue;
         }
-        if names.len() + taken >= 4096 {
+        if names.len() + taken >= MAX_ENTRIES {
             return Err(invalid("project exceeds entry bound"));
         }
         names.push(std::ffi::OsString::from_vec(name.to_vec()));
@@ -294,6 +319,110 @@ fn names(dir: &File, taken: usize) -> io::Result<Vec<std::ffi::OsString>> {
 const MAX_IGNORE_FILE: u64 = 1024 * 1024;
 /// The ignore files in force while a directory is walked, the nearest last.
 type Ignores = Vec<ignore::gitignore::Gitignore>;
+/// The bracket expression the matcher reads the way git reads `[:name:]`.
+/// `None` for a name git's `wildmatch` does not know.
+fn posix_bracket(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "alnum" => "[0-9A-Za-z]",
+        "alpha" => "[A-Za-z]",
+        "blank" => "[\t ]",
+        "cntrl" => "[\u{0}-\u{1f}\u{7f}]",
+        "digit" => "[0-9]",
+        "graph" => "[\\!-~]",
+        "lower" => "[a-z]",
+        "print" => "[ -~]",
+        "punct" => "[\\!-/:-@\\[-`{-~]",
+        "space" => "[\t\n\u{b}\u{c}\r ]",
+        "upper" => "[A-Z]",
+        "xdigit" => "[0-9A-Fa-f]",
+        _ => return None,
+    })
+}
+
+/// Rewrite one `.gitignore` line from git's rules to the matcher's: git knows
+/// POSIX character classes the matcher does not, and reads `{a,b}` literally
+/// where the matcher reads an alternation of patterns. Comment and empty lines
+/// pass through unchanged.
+///
+/// Returns `None` for a pattern that cannot be rewritten faithfully (e.g. a
+/// class combined inside a larger bracket expression or an unknown class name)
+/// so the import fails closed instead of copying a file git would leave out.
+fn git_faithful_line(line: &str) -> Option<String> {
+    if line.is_empty() || line.starts_with('#') {
+        return Some(line.to_owned());
+    }
+    let chars: Vec<char> = line.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        match chars[i] {
+            '\\' => i += 2,
+            '[' if chars.get(i + 1) == Some(&'[') && chars.get(i + 2) == Some(&':') => {
+                let mut j = i + 3;
+                while j < chars.len() && chars[j] != ':' {
+                    j += 1;
+                }
+                if chars.get(j) != Some(&':')
+                    || chars.get(j + 1) != Some(&']')
+                    || chars.get(j + 2) != Some(&']')
+                {
+                    return None;
+                }
+                i = j + 3;
+            }
+            '[' => {
+                let mut j = i + 1;
+                let mut first = true;
+                while j < chars.len() {
+                    match chars[j] {
+                        '\\' => {
+                            j += 2;
+                            first = false;
+                            continue;
+                        }
+                        ']' if !first => break,
+                        '[' if chars.get(j + 1) == Some(&':') => return None,
+                        _ => {}
+                    }
+                    first = false;
+                    j += 1;
+                }
+                i = j + 1;
+            }
+            _ => i += 1,
+        }
+    }
+    let mut out = String::with_capacity(line.len());
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\\' {
+            out.push(c);
+            match chars.get(i + 1) {
+                Some(next) => {
+                    out.push(*next);
+                    i += 2;
+                }
+                None => i += 1,
+            }
+        } else if c == '{' || c == '}' {
+            out.push('\\');
+            out.push(c);
+            i += 1;
+        } else if c == '[' && chars.get(i + 1) == Some(&'[') && chars.get(i + 2) == Some(&':') {
+            let mut j = i + 3;
+            while j < chars.len() && chars[j] != ':' {
+                j += 1;
+            }
+            let name: String = chars[i + 3..j].iter().collect();
+            out.push_str(posix_bracket(&name)?);
+            i = j + 3;
+        } else {
+            out.push(c);
+            i += 1;
+        }
+    }
+    Some(out)
+}
 /// The patterns of the ignore file `name` in `dir` (relative path
 /// `relative`), if it is a regular file; a link or a directory there is
 /// not followed and counts as none.
@@ -327,8 +456,10 @@ fn ignore_file(
         .map_err(|_| invalid("project ignore file must be UTF-8"))?;
     let mut builder = ignore::gitignore::GitignoreBuilder::new(virtual_path(relative));
     for line in text.lines() {
+        let line = git_faithful_line(line)
+            .ok_or_else(|| invalid("project ignore file uses a pattern this import cannot read"))?;
         // A pattern git would not take is left out, as git leaves it out.
-        let _ = builder.add_line(None, line);
+        let _ = builder.add_line(None, &line);
     }
     builder
         .build()
@@ -375,9 +506,12 @@ pub struct Report {
     pub links: usize,
     /// Digest in the import policy format, independent of the Microvm tree format.
     pub tree_sha256: String,
-    /// The clone's origin, for [`CLONE_POLICY`].
+    /// The clone's origin, for single-repository [`CLONE_POLICY`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<Origin>,
+    /// The clone's origins, for multi-repository [`CLONE_POLICY`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub origins: Vec<Origin>,
 }
 fn is_zero(n: &usize) -> bool {
     *n == 0
@@ -386,10 +520,11 @@ fn is_zero(n: &usize) -> bool {
 pub fn copy(source: &Source, target: &Path) -> io::Result<Report> {
     let root = source.open()?;
     std::fs::create_dir(target)?;
-    let clone = source.origin.is_some();
+    let clone = source.origin.is_some() || !source.origins.is_empty();
     let mut report = Report {
         policy: if clone { CLONE_POLICY } else { POLICY }.into(),
         origin: source.origin.clone(),
+        origins: source.origins.clone(),
         ..Default::default()
     };
     let mut hash = Sha256::new();
@@ -425,14 +560,22 @@ pub fn copy(source: &Source, target: &Path) -> io::Result<Report> {
         names.sort();
         for name in names {
             *entries += 1;
-            if *entries > 4096 {
+            if *entries > MAX_ENTRIES {
                 return Err(invalid("project exceeds entry bound"));
             }
             let name = name
                 .to_str()
                 .ok_or_else(|| invalid("project filename must be UTF-8"))?;
-            if name.is_empty() || name.contains(['\\', ':']) || name.chars().any(char::is_control) {
-                return Err(invalid("unsupported project filename"));
+            let bad_sep = if cfg!(target_os = "macos") {
+                name.contains(['\\', ':'])
+            } else {
+                name.contains('\\')
+            };
+            if name.is_empty() || bad_sep || name.chars().any(char::is_control) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("unsupported project filename: {name:?}"),
+                ));
             }
             let path = if relative.is_empty() {
                 name.to_string()
@@ -666,6 +809,7 @@ mod tests {
         assert_eq!((r.policy.as_str(), r.origin), (POLICY, None));
         assert_eq!(r.excluded, vec![".env", ".git"]);
         let origin = Origin {
+            path: None,
             url: "https://github.com/owner/name.git".into(),
             reference: None,
             commit: "1".repeat(40),
@@ -694,6 +838,7 @@ mod tests {
         assert!(err.to_string().contains("symbolic link: Formula"), "{err}");
         let mut clone = directory.clone();
         clone.origin = Some(Origin {
+            path: None,
             url: "https://github.com/owner/name.git".into(),
             reference: None,
             commit: "1".repeat(40),
@@ -717,5 +862,123 @@ mod tests {
         std::os::unix::fs::symlink("../outside", p.join("escape")).unwrap();
         let err = copy(&clone, &t.path().join("e")).err().unwrap();
         assert!(err.to_string().contains("outside"), "{err}");
+    }
+    #[test]
+    fn a_multi_repo_clone_keeps_subdirectory_git_dirs_and_records_origins() {
+        let t = room::test_dir();
+        let p = t.path().join("project");
+        for sub in ["api", "web"] {
+            std::fs::create_dir_all(p.join(sub).join(".git/objects")).unwrap();
+            std::fs::write(p.join(sub).join(".git/HEAD"), b"ref\n").unwrap();
+            std::fs::write(p.join(sub).join("README.md"), sub.as_bytes()).unwrap();
+            std::fs::write(p.join(sub).join(".env"), b"secret").unwrap();
+        }
+        let mut source = Source::register(&p, "project").unwrap();
+        let origins = vec![
+            Origin {
+                path: Some("api".into()),
+                url: "https://github.com/acme/api.git".into(),
+                reference: Some("main".into()),
+                commit: "1".repeat(40),
+                tree: "2".repeat(40),
+            },
+            Origin {
+                path: Some("web".into()),
+                url: "https://gitlab.com/acme/platform/web.git".into(),
+                reference: Some("v1.0".into()),
+                commit: "3".repeat(40),
+                tree: "4".repeat(40),
+            },
+        ];
+        source.origins = origins.clone();
+        let r = copy(&source, &t.path().join("copy")).unwrap();
+        assert_eq!(r.policy, CLONE_POLICY);
+        assert_eq!(r.origin, None);
+        assert_eq!(r.origins, origins);
+        assert_eq!(r.excluded, vec!["api/.env", "web/.env"]);
+        assert!(t.path().join("copy/api/.git/HEAD").exists());
+        assert!(t.path().join("copy/web/.git/HEAD").exists());
+        assert!(!t.path().join("copy/api/.env").exists());
+        assert!(is_excluded_name("build", true));
+        assert!(!is_excluded_name(".git", true));
+        assert!(is_excluded_name(".git", false));
+    }
+
+    #[test]
+    fn linux_colon_filenames_import_and_invalid_names_report_offender() {
+        let t = room::test_dir();
+        let p = t.path().join("project");
+        std::fs::create_dir_all(p.join("tests/data")).unwrap();
+        std::fs::write(p.join("tests/data/a-topic:123.data"), b"kafka-fixture").unwrap();
+        let source = Source::register(&p, "project").unwrap();
+        let copy_dir = t.path().join("copy");
+        if cfg!(target_os = "macos") {
+            let err = copy(&source, &copy_dir).err().unwrap();
+            assert!(err.to_string().contains("a-topic:123.data"), "{err}");
+        } else {
+            let r = copy(&source, &copy_dir).unwrap();
+            assert_eq!(r.files, 1);
+            assert_eq!(
+                std::fs::read(copy_dir.join("tests/data/a-topic:123.data")).unwrap(),
+                b"kafka-fixture"
+            );
+        }
+
+        let bad_p = t.path().join("bad-project");
+        std::fs::create_dir_all(&bad_p).unwrap();
+        std::fs::write(bad_p.join("bad\\name.txt"), b"x").unwrap();
+        let bad_source = Source::register(&bad_p, "bad-project").unwrap();
+        let err = copy(&bad_source, &t.path().join("bad-copy")).err().unwrap();
+        assert!(
+            err.to_string().contains("unsupported project filename")
+                && err.to_string().contains("bad\\\\name.txt"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn git_only_gitignore_syntax_is_rewritten_and_comments_pass_through() {
+        assert_eq!(
+            git_faithful_line("[[:alpha:]]secret").as_deref(),
+            Some("[A-Za-z]secret")
+        );
+        assert_eq!(
+            git_faithful_line("{a,b}.txt").as_deref(),
+            Some("\\{a,b\\}.txt")
+        );
+        assert_eq!(
+            git_faithful_line("# comment mentioning [[:alpha:]_] and {a,b}").as_deref(),
+            Some("# comment mentioning [[:alpha:]_] and {a,b}")
+        );
+        assert!(git_faithful_line("[[:alpha:]_]x").is_none());
+        assert!(git_faithful_line("[[:word:]]x").is_none());
+        // All 12 POSIX classes compile cleanly in GitignoreBuilder.
+        let mut builder = ignore::gitignore::GitignoreBuilder::new("/project");
+        for class in [
+            "alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print", "punct",
+            "space", "upper", "xdigit",
+        ] {
+            let line = git_faithful_line(&format!("[[:{class}:]]_item")).unwrap();
+            assert!(builder.add_line(None, &line).is_ok(), "class {class}");
+        }
+        assert!(builder.build().is_ok());
+
+        let t = room::test_dir();
+        let p = t.path().join("project");
+        std::fs::create_dir(&p).unwrap();
+        std::fs::write(
+            p.join(".gitignore"),
+            "# comment with [[:alpha:]_]\n[[:alpha:]]secret\n{a,b}.txt\n",
+        )
+        .unwrap();
+        for name in ["asecret", "{a,b}.txt", "a.txt"] {
+            std::fs::write(p.join(name), b"x").unwrap();
+        }
+        let source = Source::register(&p, "project").unwrap();
+        let r = copy(&source, &t.path().join("copy")).unwrap();
+        assert!(r.excluded.contains(&"asecret".to_string()));
+        assert!(r.excluded.contains(&"{a,b}.txt".to_string()));
+        assert!(!r.excluded.contains(&"a.txt".to_string()));
+        assert!(t.path().join("copy/a.txt").exists());
     }
 }

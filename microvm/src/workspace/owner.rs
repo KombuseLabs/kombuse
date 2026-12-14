@@ -3,6 +3,7 @@ use std::fs;
 use std::future::Future;
 use std::os::unix::fs::FileTypeExt as _;
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, ensure};
@@ -12,7 +13,7 @@ use microvm::spec::{PortIn, Root, Spec, Tree};
 use microvm::{Artifact, RunResult};
 use tokio::io::{AsyncBufReadExt as _, AsyncReadExt as _, AsyncWriteExt as _, BufReader};
 use tokio::net::{UnixListener, UnixStream};
-use tokio::sync::watch;
+use tokio::sync::{Semaphore, mpsc, watch};
 
 use crate::workspace::store::{self, Lock, inspect, publish, update};
 use crate::workspace::{
@@ -237,6 +238,13 @@ pub async fn own_session<B: Backend + Sync>(
         let mut was_ready = false;
         let mut ending = false;
         let mut waiting: Vec<(String, UnixStream)> = vec![];
+        // Read each accepted control peer on its own bounded task so a stalled
+        // same-UID peer cannot hold the select loop (delaying readiness,
+        // cancel, run exit, or a genuine stop) for its read timeout.
+        const CONTROL_CONCURRENCY: usize = 16;
+        let (control_tx, mut control_rx) =
+            mpsc::channel::<(UnixStream, std::result::Result<Request, String>)>(CONTROL_CONCURRENCY);
+        let control_permits = Arc::new(Semaphore::new(CONTROL_CONCURRENCY));
         let result = loop {
             tokio::select! {
                 biased;
@@ -245,25 +253,42 @@ pub async fn own_session<B: Backend + Sync>(
                     let _ = cancel_tx.send(true);
                 }
                 accepted = listener.accept(), if !ending => {
-                    let (mut stream, _) = match accepted { Ok(v) => v, Err(_) => { let _ = cancel_tx.send(true); ending = true; continue; } };
+                    let (stream, _) = match accepted { Ok(v) => v, Err(_) => { let _ = cancel_tx.send(true); ending = true; continue; } };
+                    let Ok(permit) = Arc::clone(&control_permits).try_acquire_owned() else {
+                        send_answer(stream, Err("control socket busy".to_string()));
+                        continue;
+                    };
                     let peer_ok = stream.peer_cred().is_ok_and(|c| c.uid() == unsafe { libc::geteuid() });
-                    let incoming = if peer_ok { receive::<Request>(&mut stream).await } else { Err(anyhow::anyhow!("control peer is not the workspace owner")) };
+                    let tx = control_tx.clone();
+                    tokio::spawn(async move {
+                        let _permit = permit;
+                        let mut stream = stream;
+                        let result = if peer_ok {
+                            receive::<Request>(&mut stream).await.map_err(|e| e.to_string())
+                        } else {
+                            Err("control peer is not the workspace owner".to_string())
+                        };
+                        let _ = tx.send((stream, result)).await;
+                    });
+                }
+                incoming = control_rx.recv(), if !ending => {
+                    let Some((stream, incoming)) = incoming else { continue };
                     let incoming = match incoming {
                         Ok(r) => r,
-                        Err(e) => { let _ = answer(&mut stream, Err(e.to_string())).await; continue; }
+                        Err(e) => { send_answer(stream, Err(e)); continue; }
                     };
                     let current = match inspect(directory) {
                         Ok(v) => v,
-                        Err(e) => { let _ = answer(&mut stream, Err(e.to_string())).await; let _ = cancel_tx.send(true); ending = true; continue; }
+                        Err(e) => { send_answer(stream, Err(e.to_string())); let _ = cancel_tx.send(true); ending = true; continue; }
                     };
                     match current.replay("stop", &incoming) {
-                        Ok(Some(r)) => { let _ = answer(&mut stream, Ok(r)).await; continue; }
-                        Err(e) => { let _ = answer(&mut stream, Err(e.to_string())).await; continue; }
+                        Ok(Some(r)) => { send_answer(stream, Ok(r)); continue; }
+                        Err(e) => { send_answer(stream, Err(e.to_string())); continue; }
                         Ok(None) => {}
                     }
                     let admitted = update(directory, generation, |s| { s.phase = Phase::Stopping; s.admit("stop", &incoming); Ok(()) });
                     if let Err(e) = admitted {
-                        let _ = answer(&mut stream, Err(e.to_string())).await;
+                        send_answer(stream, Err(e.to_string()));
                         let _ = cancel_tx.send(true);
                     } else {
                         waiting.push((incoming.id, stream));
@@ -397,6 +422,13 @@ async fn answer(
     bytes.push(b'\n');
     tokio::time::timeout(Duration::from_secs(1), stream.write_all(&bytes)).await??;
     Ok(())
+}
+
+/// Write a control reply off the main event loop so a slow reader cannot stall it.
+fn send_answer(mut stream: UnixStream, response: std::result::Result<Receipt, String>) {
+    tokio::spawn(async move {
+        let _ = answer(&mut stream, response).await;
+    });
 }
 
 /// Request clean stop. Before ready, the owner instead cancels setup and does

@@ -1,0 +1,413 @@
+## facts/api_calls/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+request_id:utf8, session_id:utf8, cycle_id:utf8?, ts:timestamp<Millisecond,UTC>, model:dict<int32,utf8>, effort:dict<int32,utf8>?, service_tier:dict<int32,utf8>?, speed:dict<int32,utf8>?, stop_reason:dict<int32,utf8>, input_tokens:int64, output_tokens:int64, cache_read_tokens:int64, cache_write_tokens:int64, cache_write_1h_tokens:int64, cache_write_5m_tokens:int64, thinking_tokens:int64, n_tool_uses:int32, n_text_blocks:int32, n_entries:int32, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64, message_id:utf8?
+request_id=req_01 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:02 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=unknown | input_tokens=12 | output_tokens=95 | cache_read_tokens=1000 | cache_write_tokens=200 | cache_write_1h_tokens=0 | cache_write_5m_tokens=200 | thinking_tokens=30 | n_tool_uses=0 | n_text_blocks=1 | n_entries=2 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=5 | byte_start=762 | byte_end=1518 | message_id=msg_req_01
+request_id=req_02 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:03 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1200 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=7 | byte_start=2247 | byte_end=2990 | message_id=msg_req_02
+request_id=req_03 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:05 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=60 | cache_read_tokens=1300 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=9 | byte_start=3659 | byte_end=4463 | message_id=msg_req_03
+request_id=req_04 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:07 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=70 | cache_read_tokens=1400 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=11 | byte_start=4912 | byte_end=5732 | message_id=msg_req_04
+request_id=req_05 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:08 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=30 | cache_read_tokens=1500 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=14 | byte_start=6254 | byte_end=7001 | message_id=msg_req_05
+request_id=req_05b | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.300 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1550 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=16 | byte_start=7543 | byte_end=8292 | message_id=msg_req_05b
+request_id=req_05c | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.600 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1560 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=18 | byte_start=8709 | byte_end=9466 | message_id=msg_req_05c
+request_id=req_05d | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.750 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1570 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=20 | byte_start=9851 | byte_end=10594 | message_id=msg_req_05d
+request_id=req_05e | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.850 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1580 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=22 | byte_start=11456 | byte_end=12199 | message_id=msg_req_05e
+request_id=req_r01 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.905 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1581 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=24 | byte_start=13062 | byte_end=13830 | message_id=msg_req_r01
+request_id=req_r02 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.915 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1582 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=26 | byte_start=14840 | byte_end=15608 | message_id=msg_req_r02
+request_id=req_r03 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.925 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1583 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=28 | byte_start=16168 | byte_end=16912 | message_id=msg_req_r03
+request_id=req_r04 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.935 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1584 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=30 | byte_start=17420 | byte_end=18166 | message_id=msg_req_r04
+request_id=req_r05 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.945 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1585 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=32 | byte_start=18775 | byte_end=19577 | message_id=msg_req_r05
+request_id=req_r06 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.955 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1586 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=34 | byte_start=19972 | byte_end=20822 | message_id=msg_req_r06
+request_id=req_r07 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.965 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1587 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=36 | byte_start=21263 | byte_end=22013 | message_id=msg_req_r07
+request_id=req_06 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:13 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=50 | cache_read_tokens=1600 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=38 | byte_start=22453 | byte_end=23245 | message_id=msg_req_06
+request_id=req_c01 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:21.050 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1600 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=40 | byte_start=23653 | byte_end=24443 | message_id=msg_req_c01
+request_id=req_c02 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:21.200 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1610 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=42 | byte_start=24888 | byte_end=25774 | message_id=msg_req_c02
+request_id=req_c03 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:21.350 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1620 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=44 | byte_start=26176 | byte_end=26976 | message_id=msg_req_c03
+request_id=req_c04 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:21.650 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1630 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=46 | byte_start=27411 | byte_end=28201 | message_id=msg_req_c04
+request_id=req_c05 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:21.750 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1640 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=48 | byte_start=28600 | byte_end=29357 | message_id=msg_req_c05
+request_id=req_c06 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:21.850 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1650 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=50 | byte_start=29804 | byte_end=30596 | message_id=msg_req_c06
+request_id=req_06b | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:22 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=3 | output_tokens=20 | cache_read_tokens=1650 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=52 | byte_start=31010 | byte_end=31828 | message_id=msg_req_06b
+request_id=req_07 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:23 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=3 | output_tokens=25 | cache_read_tokens=1700 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=54 | byte_start=32214 | byte_end=32907 | message_id=msg_req_07
+request_id=req_08 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p2 | ts=2026-08-10T10:05:03 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=2 | output_tokens=10 | cache_read_tokens=1800 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=60 | byte_start=34030 | byte_end=34703 | message_id=msg_req_08
+request_id=req_09 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | ts=2026-08-10T10:05:12 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=2 | output_tokens=40 | cache_read_tokens=1900 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=64 | byte_start=35519 | byte_end=36284 | message_id=msg_req_09
+request_id=msg_a11 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | ts=2026-08-10T10:05:21 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=2 | output_tokens=15 | cache_read_tokens=2000 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=2 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=69 | byte_start=37642 | byte_end=38323 | message_id=msg_a11
+request_id=a-a12 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | ts=2026-08-10T10:05:23 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=1 | output_tokens=6 | cache_read_tokens=2050 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=71 | byte_start=38975 | byte_end=39620 | message_id=∅
+request_id=req_s1 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:15 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=5 | output_tokens=30 | cache_read_tokens=500 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=2 | byte_start=327 | byte_end=1091 | message_id=msg_req_s1
+request_id=req_s1b | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:16 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=5 | output_tokens=20 | cache_read_tokens=550 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=4 | byte_start=1538 | byte_end=2314 | message_id=msg_req_s1b
+request_id=req_s1c | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:17 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=5 | output_tokens=20 | cache_read_tokens=560 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=6 | byte_start=2750 | byte_end=3509 | message_id=msg_req_s1c
+request_id=req_s2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:20 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=5 | output_tokens=12 | cache_read_tokens=600 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=8 | byte_start=3905 | byte_end=4599 | message_id=msg_req_s2
+request_id=req_s21 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:05:02 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=tool_use | input_tokens=4 | output_tokens=18 | cache_read_tokens=300 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=1 | n_text_blocks=0 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.jsonl | source_line=2 | byte_start=318 | byte_end=1106 | message_id=msg_req_s21
+request_id=req_s22 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:05:07 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=4 | output_tokens=9 | cache_read_tokens=320 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.jsonl | source_line=4 | byte_start=1500 | byte_end=2192 | message_id=msg_req_s22
+request_id=req_u11 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | ts=2026-08-10T10:05:11.500 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=1 | output_tokens=2 | cache_read_tokens=0 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.jsonl | source_line=2 | byte_start=316 | byte_end=996 | message_id=msg_req_u11
+request_id=req_w11 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:33 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=6 | output_tokens=14 | cache_read_tokens=700 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/workflows/wf_test-0001/agent-w1.jsonl | source_line=2 | byte_start=318 | byte_end=1008 | message_id=msg_req_w11
+request_id=req_n11 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:05:05 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=2 | output_tokens=6 | cache_read_tokens=100 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-0n1.jsonl | source_line=2 | byte_start=314 | byte_end=1007 | message_id=msg_req_n11
+
+## facts/api_calls/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.parquet
+request_id:utf8, session_id:utf8, cycle_id:utf8?, ts:timestamp<Millisecond,UTC>, model:dict<int32,utf8>, effort:dict<int32,utf8>?, service_tier:dict<int32,utf8>?, speed:dict<int32,utf8>?, stop_reason:dict<int32,utf8>, input_tokens:int64, output_tokens:int64, cache_read_tokens:int64, cache_write_tokens:int64, cache_write_1h_tokens:int64, cache_write_5m_tokens:int64, thinking_tokens:int64, n_tool_uses:int32, n_text_blocks:int32, n_entries:int32, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64, message_id:utf8?
+request_id=req_b1 | session_id=3f1c0a52-0000-4000-8000-00000000000b | cycle_id=3f1c0a52-0000-4000-8000-00000000000b:pb1 | ts=2026-08-10T10:02:04 | model=claude-test-model | effort=high | service_tier=standard | speed=∅ | stop_reason=end_turn | input_tokens=4 | output_tokens=8 | cache_read_tokens=0 | cache_write_tokens=0 | cache_write_1h_tokens=0 | cache_write_5m_tokens=0 | thinking_tokens=0 | n_tool_uses=0 | n_text_blocks=1 | n_entries=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.jsonl | source_line=2 | byte_start=339 | byte_end=1016 | message_id=msg_req_b1
+
+## facts/cycles/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+cycle_id:utf8, session_id:utf8, prompt_id:utf8, prompt_ts:timestamp<Millisecond,UTC>, prompt_kind:dict<int32,utf8>, prompt_chars:int64, prompt_sha256:utf8, first_response_ms:int64?, agent_active_ms:int64, human_dwell_ms:int64?, n_api_calls:int32, n_tool_calls:int32, n_tool_errors:int32, n_denials:int32, n_retries:int32, n_sidechains:int32, sidechain_tool_calls:int32, interrupted:bool, tokens_input:int64, tokens_output:int64, tokens_cache_read:int64, tokens_cache_write:int64, tokens_thinking:int64, files_touched:int32, files_retouched:int32, ended_by:dict<int32,utf8>, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64
+cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | session_id=3f1c0a52-0000-4000-8000-00000000000a | prompt_id=p1 | prompt_ts=2026-08-10T10:00:00.100 | prompt_kind=chat | prompt_chars=31 | prompt_sha256=ce2c36ceb2ee53a16dbb3a3213a419c9c31d31beea5bbcfce573c38937706864 | first_response_ms=1900 | agent_active_ms=306900 | human_dwell_ms=0 | n_api_calls=33 | n_tool_calls=23 | n_tool_errors=7 | n_denials=1 | n_retries=1 | n_sidechains=4 | sidechain_tool_calls=4 | interrupted=false | tokens_input=120 | tokens_output=839 | tokens_cache_read=42078 | tokens_cache_write=200 | tokens_thinking=30 | files_touched=1 | files_retouched=1 | ended_by=next_prompt | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=4 | byte_start=427 | byte_end=762
+cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | prompt_id=p2 | prompt_ts=2026-08-10T10:05:00 | prompt_kind=slash_command | prompt_chars=66 | prompt_sha256=20dabff4c04a4cf6e5245a32670267bd1a6fa672da92ad12dd3fd444cfda1dfc | first_response_ms=3000 | agent_active_ms=3000 | human_dwell_ms=7010 | n_api_calls=1 | n_tool_calls=0 | n_tool_errors=0 | n_denials=0 | n_retries=0 | n_sidechains=0 | sidechain_tool_calls=0 | interrupted=false | tokens_input=2 | tokens_output=10 | tokens_cache_read=1800 | tokens_cache_write=0 | tokens_thinking=0 | files_touched=0 | files_retouched=0 | ended_by=next_prompt | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=59 | byte_start=33659 | byte_end=34030
+cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | session_id=3f1c0a52-0000-4000-8000-00000000000a | prompt_id=p3 | prompt_ts=2026-08-10T10:05:10.010 | prompt_kind=queued | prompt_chars=35 | prompt_sha256=a410bd0f727c5f3b8ef110159617cc684d89df936e45a88f3572acdb8616fb41 | first_response_ms=1990 | agent_active_ms=12990 | human_dwell_ms=∅ | n_api_calls=4 | n_tool_calls=1 | n_tool_errors=0 | n_denials=0 | n_retries=0 | n_sidechains=2 | sidechain_tool_calls=0 | interrupted=true | tokens_input=6 | tokens_output=63 | tokens_cache_read=5950 | tokens_cache_write=0 | tokens_thinking=0 | files_touched=2 | files_retouched=0 | ended_by=interrupt | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=63 | byte_start=35014 | byte_end=35519
+
+## facts/cycles/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.parquet
+cycle_id:utf8, session_id:utf8, prompt_id:utf8, prompt_ts:timestamp<Millisecond,UTC>, prompt_kind:dict<int32,utf8>, prompt_chars:int64, prompt_sha256:utf8, first_response_ms:int64?, agent_active_ms:int64, human_dwell_ms:int64?, n_api_calls:int32, n_tool_calls:int32, n_tool_errors:int32, n_denials:int32, n_retries:int32, n_sidechains:int32, sidechain_tool_calls:int32, interrupted:bool, tokens_input:int64, tokens_output:int64, tokens_cache_read:int64, tokens_cache_write:int64, tokens_thinking:int64, files_touched:int32, files_retouched:int32, ended_by:dict<int32,utf8>, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64
+cycle_id=3f1c0a52-0000-4000-8000-00000000000b:pb1 | session_id=3f1c0a52-0000-4000-8000-00000000000b | prompt_id=pb1 | prompt_ts=2026-08-10T10:02:00 | prompt_kind=chat | prompt_chars=27 | prompt_sha256=fa1fcd05f100645f72417dac195e2a0cd4eb7bc4a1d1e5ac379f7f5eef9d8d41 | first_response_ms=4000 | agent_active_ms=4000 | human_dwell_ms=∅ | n_api_calls=1 | n_tool_calls=0 | n_tool_errors=0 | n_denials=0 | n_retries=0 | n_sidechains=0 | sidechain_tool_calls=0 | interrupted=false | tokens_input=4 | tokens_output=8 | tokens_cache_read=0 | tokens_cache_write=0 | tokens_thinking=0 | files_touched=0 | files_retouched=0 | ended_by=session_end | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.jsonl | source_line=1 | byte_start=0 | byte_end=339
+
+## facts/diagnostics/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+session_id:utf8, kind:dict<int32,utf8>, detail:utf8, count:int64, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64, severity:dict<int32,utf8>
+session_id=3f1c0a52-0000-4000-8000-00000000000a | kind=malformed_line | detail=eof | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=57 | byte_start=33518 | byte_end=33557 | severity=warning
+session_id=3f1c0a52-0000-4000-8000-00000000000a | kind=missing_field | detail=assistant.requestId | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=71 | byte_start=38975 | byte_end=39620 | severity=warning
+session_id=3f1c0a52-0000-4000-8000-00000000000a | kind=malformed_meta | detail=eof | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-m1.meta.json | source_line=1 | byte_start=0 | byte_end=14 | severity=warning
+session_id=3f1c0a52-0000-4000-8000-00000000000a | kind=unresolved_spawn | detail= | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.meta.json | source_line=1 | byte_start=0 | byte_end=96 | severity=warning
+
+## facts/diagnostics/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.parquet
+session_id:utf8, kind:dict<int32,utf8>, detail:utf8, count:int64, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64, severity:dict<int32,utf8>
+session_id=3f1c0a52-0000-4000-8000-00000000000b | kind=unknown_type | detail=<none> | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.jsonl | source_line=3 | byte_start=1016 | byte_end=1138 | severity=warning
+
+## facts/diagnostics/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.parquet
+session_id:utf8, kind:dict<int32,utf8>, detail:utf8, count:int64, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64, severity:dict<int32,utf8>
+session_id=3f1c0a52-0000-4000-8000-00000000000c | kind=unknown_type | detail=summary | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl | source_line=1 | byte_start=0 | byte_end=73 | severity=warning
+session_id=3f1c0a52-0000-4000-8000-00000000000c | kind=version_missing | detail= | count=1 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl | source_line=1 | byte_start=0 | byte_end=73 | severity=warning
+
+## facts/file_reads/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+tool_call_id:utf8, session_id:utf8, cycle_id:utf8?, ts:timestamp<Millisecond,UTC>, is_sidechain:bool, reader:dict<int32,utf8>, path_sha256:utf8, path:utf8?, ext:dict<int32,utf8>?, kind:dict<int32,utf8>, line_start:int64?, line_end:int64?, file_lines:int64?, lines_from:dict<int32,utf8>?, whole_file:bool, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64
+tool_call_id=toolu_01 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:03 | is_sidechain=false | reader=Read | path_sha256=d0dc0e2c8fda899a9d82873116cd5f661c8257512ebd46fdb84ac72348d6b23b | path=∅ | ext=ts | kind=text | line_start=1 | line_end=3 | file_lines=3 | lines_from=result | whole_file=true | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=7 | byte_start=2247 | byte_end=2990
+tool_call_id=toolu_r1 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.905 | is_sidechain=false | reader=Read | path_sha256=7bca0513a3a1df35397e13dd99b7331b5a84fe4930b8802a7be72d7dde85943f | path=∅ | ext=ts | kind=text | line_start=40 | line_end=51 | file_lines=51 | lines_from=result | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=24 | byte_start=13062 | byte_end=13830
+tool_call_id=toolu_r2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.915 | is_sidechain=false | reader=Read | path_sha256=7bca0513a3a1df35397e13dd99b7331b5a84fe4930b8802a7be72d7dde85943f | path=∅ | ext=ts | kind=unchanged | line_start=40 | line_end=59 | file_lines=∅ | lines_from=input | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=26 | byte_start=14840 | byte_end=15608
+tool_call_id=toolu_r4 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.935 | is_sidechain=false | reader=Read | path_sha256=007c16ca1181327eb2e73eb0d3a3cc6f428ec598e83c5cfb08aa7be8fadc01de | path=∅ | ext=png | kind=image | line_start=∅ | line_end=∅ | file_lines=∅ | lines_from=∅ | whole_file=true | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=30 | byte_start=17420 | byte_end=18166
+tool_call_id=toolu_r5 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.945 | is_sidechain=false | reader=sed | path_sha256=7bca0513a3a1df35397e13dd99b7331b5a84fe4930b8802a7be72d7dde85943f | path=∅ | ext=ts | kind=text | line_start=10 | line_end=30 | file_lines=∅ | lines_from=input | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=32 | byte_start=18775 | byte_end=19577
+tool_call_id=toolu_r5 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.945 | is_sidechain=false | reader=cat | path_sha256=6b1b4a4c93e317cf8fbbf5cced266d1a89bce62a6bc1261c3fe9dcc30d132888 | path=∅ | ext=md | kind=text | line_start=1 | line_end=5 | file_lines=∅ | lines_from=input | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=32 | byte_start=18775 | byte_end=19577
+tool_call_id=toolu_r6 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.955 | is_sidechain=false | reader=nl | path_sha256=d0dc0e2c8fda899a9d82873116cd5f661c8257512ebd46fdb84ac72348d6b23b | path=∅ | ext=ts | kind=text | line_start=2 | line_end=3 | file_lines=∅ | lines_from=input | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=34 | byte_start=19972 | byte_end=20822
+tool_call_id=toolu_r6 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:12.955 | is_sidechain=false | reader=tail | path_sha256=7bca0513a3a1df35397e13dd99b7331b5a84fe4930b8802a7be72d7dde85943f | path=∅ | ext=ts | kind=text | line_start=∅ | line_end=∅ | file_lines=∅ | lines_from=∅ | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=34 | byte_start=19972 | byte_end=20822
+tool_call_id=toolu_s2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:16 | is_sidechain=true | reader=Read | path_sha256=086ae789ceeb087cd2c9fc4754665077150f502b09fb5433608f4cf693684f4e | path=∅ | ext=ts | kind=text | line_start=3 | line_end=4 | file_lines=∅ | lines_from=numbered | whole_file=false | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=4 | byte_start=1538 | byte_end=2314
+tool_call_id=toolu_s2c | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:17 | is_sidechain=true | reader=cat | path_sha256=4371eda8700b1b6a82adf7ff2864c11e0220ac8189b78484904561484313ef19 | path=∅ | ext=ts | kind=text | line_start=1 | line_end=∅ | file_lines=∅ | lines_from=input | whole_file=true | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=6 | byte_start=2750 | byte_end=3509
+
+## facts/file_touches/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+session_id:utf8, cycle_id:utf8?, ts:timestamp<Millisecond,UTC>, path_sha256:utf8, path:utf8?, ext:dict<int32,utf8>?, op:dict<int32,utf8>, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64
+session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | ts=2026-08-10T10:00:07.310 | path_sha256=d0dc0e2c8fda899a9d82873116cd5f661c8257512ebd46fdb84ac72348d6b23b | path=∅ | ext=ts | op=delta | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=13 | byte_start=6135 | byte_end=6254
+session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | ts=2026-08-10T10:05:14 | path_sha256=6b1b4a4c93e317cf8fbbf5cced266d1a89bce62a6bc1261c3fe9dcc30d132888 | path=∅ | ext=md | op=snapshot | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=66 | byte_start=36655 | byte_end=36977
+session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | ts=2026-08-10T10:05:14 | path_sha256=d0dc0e2c8fda899a9d82873116cd5f661c8257512ebd46fdb84ac72348d6b23b | path=∅ | ext=ts | op=snapshot | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=66 | byte_start=36655 | byte_end=36977
+
+## facts/sessions/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+session_id:utf8, project:utf8, cwd:utf8?, git_branch:utf8?, entrypoint:dict<int32,utf8>?, cli_version:dict<int32,utf8>?, start_ts:timestamp<Millisecond,UTC>, end_ts:timestamp<Millisecond,UTC>, is_complete:bool, models:list<item:utf8?>, n_cycles:int32, n_api_calls:int32, n_tool_calls:int32, n_tool_errors:int32, n_denials:int32, n_retries:int32, n_sidechains:int32, n_interrupted_cycles:int32, tokens_input:int64, tokens_output:int64, tokens_cache_read:int64, tokens_cache_write:int64, tokens_thinking:int64, files_touched:int32, wall_ms:int64, sum_agent_active_ms:int64, overlap_sessions:int32, declared_process_runs:int32?, declared_cost_usd:float64?, declared_cost_has_unknown_model:bool?, declared_api_ms:int64?, declared_api_ms_without_retries:int64?, declared_tool_ms:int64?, declared_duration_ms:int64?, declared_lines_added:int64?, declared_lines_removed:int64?, agent:dict<int32,utf8>, parent_session_id:utf8?, format_adapter:dict<int32,utf8>, format_fit:dict<int32,utf8>, declared_cost_final:bool?
+session_id=3f1c0a52-0000-4000-8000-00000000000a | project=-home-dev-synthetic | cwd=/home/dev/synthetic | git_branch=main | entrypoint=cli | cli_version=2.1.301 | start_ts=2026-08-10T10:00:00 | end_ts=2026-08-10T10:05:23 | is_complete=true | models=[claude-test-model] | n_cycles=3 | n_api_calls=38 | n_tool_calls=24 | n_tool_errors=7 | n_denials=1 | n_retries=1 | n_sidechains=6 | n_interrupted_cycles=1 | tokens_input=128 | tokens_output=912 | tokens_cache_read=49828 | tokens_cache_write=200 | tokens_thinking=30 | files_touched=2 | wall_ms=323000 | sum_agent_active_ms=322890 | overlap_sessions=1 | declared_process_runs=2 | declared_cost_usd=1.5 | declared_cost_has_unknown_model=true | declared_api_ms=35000 | declared_api_ms_without_retries=33500 | declared_tool_ms=12000 | declared_duration_ms=327000 | declared_lines_added=7 | declared_lines_removed=2 | agent=claude-code | parent_session_id=∅ | format_adapter=claude-code/2.1 | format_fit=verified | declared_cost_final=true
+
+## facts/sessions/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.parquet
+session_id:utf8, project:utf8, cwd:utf8?, git_branch:utf8?, entrypoint:dict<int32,utf8>?, cli_version:dict<int32,utf8>?, start_ts:timestamp<Millisecond,UTC>, end_ts:timestamp<Millisecond,UTC>, is_complete:bool, models:list<item:utf8?>, n_cycles:int32, n_api_calls:int32, n_tool_calls:int32, n_tool_errors:int32, n_denials:int32, n_retries:int32, n_sidechains:int32, n_interrupted_cycles:int32, tokens_input:int64, tokens_output:int64, tokens_cache_read:int64, tokens_cache_write:int64, tokens_thinking:int64, files_touched:int32, wall_ms:int64, sum_agent_active_ms:int64, overlap_sessions:int32, declared_process_runs:int32?, declared_cost_usd:float64?, declared_cost_has_unknown_model:bool?, declared_api_ms:int64?, declared_api_ms_without_retries:int64?, declared_tool_ms:int64?, declared_duration_ms:int64?, declared_lines_added:int64?, declared_lines_removed:int64?, agent:dict<int32,utf8>, parent_session_id:utf8?, format_adapter:dict<int32,utf8>, format_fit:dict<int32,utf8>, declared_cost_final:bool?
+session_id=3f1c0a52-0000-4000-8000-00000000000b | project=-home-dev-synthetic | cwd=/home/dev/synthetic/other | git_branch=∅ | entrypoint=sdk-ts | cli_version=2.1.300 | start_ts=2026-08-10T10:02:00 | end_ts=2026-08-10T10:02:04 | is_complete=true | models=[claude-test-model] | n_cycles=1 | n_api_calls=1 | n_tool_calls=0 | n_tool_errors=0 | n_denials=0 | n_retries=0 | n_sidechains=0 | n_interrupted_cycles=0 | tokens_input=4 | tokens_output=8 | tokens_cache_read=0 | tokens_cache_write=0 | tokens_thinking=0 | files_touched=0 | wall_ms=4000 | sum_agent_active_ms=4000 | overlap_sessions=1 | declared_process_runs=∅ | declared_cost_usd=∅ | declared_cost_has_unknown_model=∅ | declared_api_ms=∅ | declared_api_ms_without_retries=∅ | declared_tool_ms=∅ | declared_duration_ms=∅ | declared_lines_added=∅ | declared_lines_removed=∅ | agent=claude-code | parent_session_id=∅ | format_adapter=claude-code/2.1 | format_fit=verified | declared_cost_final=∅
+
+## facts/subagents/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+session_id:utf8, agent_id:utf8, cycle_id:utf8?, attribution:dict<int32,utf8>, spawn_tool_call_id:utf8?, parent_agent_id:utf8?, agent_type:dict<int32,utf8>?, workflow:utf8?, spawn_depth:int32?, finished:bool?, start_ts:timestamp<Millisecond,UTC>?, end_ts:timestamp<Millisecond,UTC>?, n_api_calls:int32, n_tool_calls:int32, n_tool_errors:int32, tokens_input:int64, tokens_output:int64, tokens_cache_read:int64, tokens_cache_write:int64, tokens_thinking:int64, description:utf8?, source_path:dict<int32,utf8>, meta_path:dict<int32,utf8>?
+session_id=3f1c0a52-0000-4000-8000-00000000000a | agent_id=0n1 | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | attribution=spawn_tool_call | spawn_tool_call_id=toolu_s3 | parent_agent_id=a2 | agent_type=Explore | workflow=∅ | spawn_depth=2 | finished=true | start_ts=2026-08-10T10:05:02.500 | end_ts=2026-08-10T10:05:05 | n_api_calls=1 | n_tool_calls=0 | n_tool_errors=0 | tokens_input=2 | tokens_output=6 | tokens_cache_read=100 | tokens_cache_write=0 | tokens_thinking=0 | description=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-0n1.jsonl | meta_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-0n1.meta.json
+session_id=3f1c0a52-0000-4000-8000-00000000000a | agent_id=a1 | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | attribution=spawn_tool_call | spawn_tool_call_id=toolu_05 | parent_agent_id=∅ | agent_type=Explore | workflow=∅ | spawn_depth=1 | finished=true | start_ts=2026-08-10T10:00:13.500 | end_ts=2026-08-10T10:00:20 | n_api_calls=4 | n_tool_calls=3 | n_tool_errors=0 | tokens_input=20 | tokens_output=82 | tokens_cache_read=2210 | tokens_cache_write=0 | tokens_thinking=0 | description=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | meta_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.meta.json
+session_id=3f1c0a52-0000-4000-8000-00000000000a | agent_id=a2 | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | attribution=spawn_tool_call | spawn_tool_call_id=toolu_07 | parent_agent_id=∅ | agent_type=general-purpose | workflow=∅ | spawn_depth=1 | finished=false | start_ts=2026-08-10T10:05:01 | end_ts=2026-08-10T10:05:07 | n_api_calls=2 | n_tool_calls=1 | n_tool_errors=0 | tokens_input=8 | tokens_output=27 | tokens_cache_read=620 | tokens_cache_write=0 | tokens_thinking=0 | description=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.jsonl | meta_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.meta.json
+session_id=3f1c0a52-0000-4000-8000-00000000000a | agent_id=m1 | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | attribution=first_timestamp | spawn_tool_call_id=∅ | parent_agent_id=∅ | agent_type=∅ | workflow=∅ | spawn_depth=∅ | finished=∅ | start_ts=2026-08-10T10:05:12.500 | end_ts=2026-08-10T10:05:12.500 | n_api_calls=0 | n_tool_calls=0 | n_tool_errors=0 | tokens_input=0 | tokens_output=0 | tokens_cache_read=0 | tokens_cache_write=0 | tokens_thinking=0 | description=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-m1.jsonl | meta_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-m1.meta.json
+session_id=3f1c0a52-0000-4000-8000-00000000000a | agent_id=u1 | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | attribution=first_timestamp | spawn_tool_call_id=toolu_missing | parent_agent_id=∅ | agent_type=Explore | workflow=∅ | spawn_depth=1 | finished=∅ | start_ts=2026-08-10T10:05:11 | end_ts=2026-08-10T10:05:11.500 | n_api_calls=1 | n_tool_calls=0 | n_tool_errors=0 | tokens_input=1 | tokens_output=2 | tokens_cache_read=0 | tokens_cache_write=0 | tokens_thinking=0 | description=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.jsonl | meta_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.meta.json
+session_id=3f1c0a52-0000-4000-8000-00000000000a | agent_id=w1 | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | attribution=first_timestamp | spawn_tool_call_id=∅ | parent_agent_id=∅ | agent_type=general-purpose | workflow=wf_test-0001 | spawn_depth=1 | finished=true | start_ts=2026-08-10T10:00:30 | end_ts=2026-08-10T10:00:33 | n_api_calls=1 | n_tool_calls=0 | n_tool_errors=0 | tokens_input=6 | tokens_output=14 | tokens_cache_read=700 | tokens_cache_write=0 | tokens_thinking=0 | description=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/workflows/wf_test-0001/agent-w1.jsonl | meta_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/workflows/wf_test-0001/agent-w1.meta.json
+
+## facts/tool_calls/project=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.parquet
+tool_call_id:utf8, session_id:utf8, cycle_id:utf8?, event_uuid:utf8, ts:timestamp<Millisecond,UTC>, tool_name:utf8, tool_category:dict<int32,utf8>, is_sidechain:bool, duration_ms:int64?, input_bytes:int64, result_bytes:int64, is_error:bool, is_denied:bool, is_interrupted:bool, retry_of:utf8?, source_path:dict<int32,utf8>, source_line:int64, byte_start:int64, byte_end:int64, cwd:utf8?, exit_code:int32?, input_sha256:utf8?, result_sha256:utf8?, result_source:dict<int32,utf8>?
+tool_call_id=toolu_01 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a03 | ts=2026-08-10T10:00:03 | tool_name=Read | tool_category=read | is_sidechain=false | duration_ms=400 | input_bytes=48 | result_bytes=88 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=7 | byte_start=2247 | byte_end=2990 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=e9e3a67e45a9f65889fccc9027e3155a41c10a7755c6334acda696b7e946ff24 | result_sha256=dc0960b4ff4971f417690358b28ed8be31a3d510fb17799d8c203d045faf03d6 | result_source=transcript
+tool_call_id=toolu_02 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a04 | ts=2026-08-10T10:00:05 | tool_name=Edit | tool_category=edit | is_sidechain=false | duration_ms=200 | input_bytes=109 | result_bytes=71 | is_error=true | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=9 | byte_start=3659 | byte_end=4463 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=98c380590c1aef1501426460b3771855b78514bbbacd80a063cb1c7cb01fdc4f | result_sha256=dc5a14cc777c0da81e6014c0585caf71014acfd0148abb98e9689b4ff5550ca9 | result_source=transcript
+tool_call_id=toolu_03 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a05 | ts=2026-08-10T10:00:07 | tool_name=Edit | tool_category=edit | is_sidechain=false | duration_ms=300 | input_bytes=125 | result_bytes=41 | is_error=false | is_denied=false | is_interrupted=false | retry_of=toolu_02 | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=11 | byte_start=4912 | byte_end=5732 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=382377dd6e34118ccc1e4c0949c32be686d3533cdde9b017f79b716bc4dbad95 | result_sha256=6baeae03e595f1ca08ac6e2c82c92420ca636022158ab8e83ef4c5842e483817 | result_source=transcript
+tool_call_id=toolu_04 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a06 | ts=2026-08-10T10:00:08 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=4000 | input_bytes=52 | result_bytes=81 | is_error=true | is_denied=true | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=14 | byte_start=6254 | byte_end=7001 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=a1e1cc04d3870193fb8cf4fa7fb309f3f24d50dceaef1e1a0f3d1b57229bcd8d | result_sha256=243240549ac7e9911898791f05ba3bcab99d024948fba7283f8d8cae95fe19ce | result_source=transcript
+tool_call_id=toolu_08 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a06b | ts=2026-08-10T10:00:12.300 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=200 | input_bytes=47 | result_bytes=34 | is_error=true | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=16 | byte_start=7543 | byte_end=8292 | cwd=/home/dev/synthetic/src | exit_code=2 | input_sha256=a9f7c759696e11e4581fdc299148689b6a10d1f3270abd4072aab303d80fc997 | result_sha256=b42363ec01943c7b3b5f45386f7b788c578014b0d3bc01c20215f1aee780d260 | result_source=transcript
+tool_call_id=toolu_09 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a06c | ts=2026-08-10T10:00:12.600 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=100 | input_bytes=55 | result_bytes=18 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=18 | byte_start=8709 | byte_end=9466 | cwd=/home/dev/synthetic/src | exit_code=∅ | input_sha256=0bfa5c1c23e0f4941af57dce3ef14a43ba5d81fe141232b8ba30e616f563ff27 | result_sha256=4b4d7ac22cee34f92cd16fbe4193b0eb106e185100ea38f72b0190e1affaf933 | result_source=transcript
+tool_call_id=toolu_10 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a06d | ts=2026-08-10T10:00:12.750 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=50 | input_bytes=45 | result_bytes=235 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=20 | byte_start=9851 | byte_end=10594 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=1a663aaafc2163e205b1aea97207ad14a53b7be5b3ff6d5841ce834b08139346 | result_sha256=4b13673ab418ac2dc23226bc13df649310ae6d2c1779c76c39ec6d8181a198a4 | result_source=file
+tool_call_id=toolu_11 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a06e | ts=2026-08-10T10:00:12.850 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=50 | input_bytes=45 | result_bytes=235 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=22 | byte_start=11456 | byte_end=12199 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=1a663aaafc2163e205b1aea97207ad14a53b7be5b3ff6d5841ce834b08139346 | result_sha256=∅ | result_source=missing
+tool_call_id=toolu_r1 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r01 | ts=2026-08-10T10:00:12.905 | tool_name=Read | tool_category=read | is_sidechain=false | duration_ms=5 | input_bytes=71 | result_bytes=276 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=24 | byte_start=13062 | byte_end=13830 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=acba626fcda3c50928c9fe393c50dac0de3094171200e28bd4e239150534b494 | result_sha256=259f9facdbdd46374dc6b03357d606392ffb6f19c4d5c915e280862fcf4d34ff | result_source=transcript
+tool_call_id=toolu_r2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r02 | ts=2026-08-10T10:00:12.915 | tool_name=Read | tool_category=read | is_sidechain=false | duration_ms=5 | input_bytes=71 | result_bytes=97 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=26 | byte_start=14840 | byte_end=15608 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=acba626fcda3c50928c9fe393c50dac0de3094171200e28bd4e239150534b494 | result_sha256=a36be0437a7003016bbb376539031167d813ee35cb2273d88fafe89e1f9d9f74 | result_source=transcript
+tool_call_id=toolu_r3 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r03 | ts=2026-08-10T10:00:12.925 | tool_name=Read | tool_category=read | is_sidechain=false | duration_ms=5 | input_bytes=47 | result_bytes=83 | is_error=true | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=28 | byte_start=16168 | byte_end=16912 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=2e16a4f5a9ae3a1c92b00aa0818272036bdc13a0ae6404fd28090d2416616ef2 | result_sha256=f8009d23ad10e09201922fef9187664a76f75abf1e3c8684c28e1593fefec03c | result_source=transcript
+tool_call_id=toolu_r4 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r04 | ts=2026-08-10T10:00:12.935 | tool_name=Read | tool_category=read | is_sidechain=false | duration_ms=5 | input_bytes=49 | result_bytes=92 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=30 | byte_start=17420 | byte_end=18166 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=27d5e5561398fe70ab3ebbbc650c054a8538b7eb6b160b48f632f45f2bb9acd2 | result_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | result_source=transcript
+tool_call_id=toolu_r5 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r05 | ts=2026-08-10T10:00:12.945 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=5 | input_bytes=101 | result_bytes=28 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=32 | byte_start=18775 | byte_end=19577 | cwd=/home/dev/synthetic/src | exit_code=∅ | input_sha256=20920d0907c60af82ce245fe8f27424a13ac0fc5667b0aceb26daba213bd2c27 | result_sha256=d1ea3553ec0e04e9241272061fd316729432e6b20ae45ef9563fe7848a731323 | result_source=transcript
+tool_call_id=toolu_r6 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r06 | ts=2026-08-10T10:00:12.955 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=5 | input_bytes=149 | result_bytes=74 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=34 | byte_start=19972 | byte_end=20822 | cwd=/home/dev/synthetic/src | exit_code=∅ | input_sha256=7bd46ec4006bbab4f2fae25646e6f64ea153fe6c33b1da8584bb189c9bcba8c0 | result_sha256=67288ea5cdd084a3b85886130df0355f144aea692b8f0b044af0254265da39ee | result_source=transcript
+tool_call_id=toolu_r7 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-r07 | ts=2026-08-10T10:00:12.965 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=5 | input_bytes=49 | result_bytes=57 | is_error=true | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=36 | byte_start=21263 | byte_end=22013 | cwd=/home/dev/synthetic/src | exit_code=1 | input_sha256=32da43c5374d347b4273d9957e86f7b545afe9295b5edb0127ccfb65958921b3 | result_sha256=a197accb7bc82b4e11780941b0eeaef740026982d3e050e9ed92212e5a5812f3 | result_source=transcript
+tool_call_id=toolu_05 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a07 | ts=2026-08-10T10:00:13 | tool_name=Agent | tool_category=agent | is_sidechain=false | duration_ms=8000 | input_bytes=96 | result_bytes=46 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=38 | byte_start=22453 | byte_end=23245 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=56d22789b66b914eeb6018379be5ed31baf409c3bec5bdabe5c0c230b9be07a6 | result_sha256=15de9455a6c2b9dd54659bdbf5b27e682b35442e77bd5faf91ce1a17d3abb83c | result_source=transcript
+tool_call_id=toolu_c1 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-c01 | ts=2026-08-10T10:00:21.050 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=100 | input_bytes=93 | result_bytes=82 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=40 | byte_start=23653 | byte_end=24443 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=4faf6c7589f80ff3b61950328aab62d4ea338b64e46baf68f9ed4c7091eef9f6 | result_sha256=878afd315e95023fe4a819a10187cb7b0c52c1cbedea2eb1cff6458d9204db12 | result_source=transcript
+tool_call_id=toolu_c2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-c02 | ts=2026-08-10T10:00:21.200 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=100 | input_bytes=189 | result_bytes=39 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=42 | byte_start=24888 | byte_end=25774 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=09b42ba673d3ab38b94f345deb5a5594c329754ec87c1b63996a3d772bf6acf0 | result_sha256=15262f686e1c4f58e724e40caab23465528f1d077dcaecf7153b1f21814af15c | result_source=transcript
+tool_call_id=toolu_c3 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-c03 | ts=2026-08-10T10:00:21.350 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=250 | input_bytes=103 | result_bytes=56 | is_error=true | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=44 | byte_start=26176 | byte_end=26976 | cwd=/home/dev/synthetic | exit_code=101 | input_sha256=166ed24bb908acb567b3e1ec7a1f9352cd549f056924d48655049279b5e2fc0c | result_sha256=36f6dfa1f7a9d169cfdbeeb1e0a8072187bc51545dca99fb98beb762437fdaa8 | result_source=transcript
+tool_call_id=toolu_c4 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-c04 | ts=2026-08-10T10:00:21.650 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=50 | input_bytes=93 | result_bytes=36 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=46 | byte_start=27411 | byte_end=28201 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=6ed7750356a58853d8e4ab2eaf49434fd38240bc8019493a824a3b49daf91558 | result_sha256=038e6c767c05fbf2a09cf34382bacc66a32ae832e7f34ac8457b9a296d4ef31c | result_source=transcript
+tool_call_id=toolu_c5 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-c05 | ts=2026-08-10T10:00:21.750 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=50 | input_bytes=60 | result_bytes=68 | is_error=true | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=48 | byte_start=28600 | byte_end=29357 | cwd=/home/dev/synthetic | exit_code=1 | input_sha256=74fc22e28e0160cb0629e804a39dd105792bf2ab393aeab47605856329d66959 | result_sha256=3dafce9d2396a109fd689c950001a8c2394c36cfe74d3a325e08677e848800b3 | result_source=transcript
+tool_call_id=toolu_c6 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-c06 | ts=2026-08-10T10:00:21.850 | tool_name=Bash | tool_category=exec | is_sidechain=false | duration_ms=100 | input_bytes=95 | result_bytes=51 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=50 | byte_start=29804 | byte_end=30596 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=3c19d6c70ba899b186db1d9eccd08363140fb0ceb7b5244c818abd5c5fba7092 | result_sha256=59fb937af5fac2c8facf0cafa84e1741e9fc1dae0364fe0c348d108478e8e6f2 | result_source=transcript
+tool_call_id=toolu_07 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=a-a07b | ts=2026-08-10T10:00:22 | tool_name=Agent | tool_category=agent | is_sidechain=false | duration_ms=100 | input_bytes=119 | result_bytes=23 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=52 | byte_start=31010 | byte_end=31828 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=9a444dd41b2ae6d8c7019ac8fd9568e781a171491f0ccfd7bb7e0d0849e578b8 | result_sha256=59e371a01f81b04267ebb92b6e4eefb388f6f7486e2957cb766177c8a5ec74a3 | result_source=transcript
+tool_call_id=toolu_06 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p3 | event_uuid=a-a10 | ts=2026-08-10T10:05:12 | tool_name=Write | tool_category=edit | is_sidechain=false | duration_ms=∅ | input_bytes=69 | result_bytes=0 | is_error=false | is_denied=false | is_interrupted=true | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl | source_line=64 | byte_start=35519 | byte_end=36284 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=524d0ab0c5abaf3480259c9e583158d2833f35e5e9a28e51d7818f57b7388179 | result_sha256=∅ | result_source=∅
+tool_call_id=toolu_s1 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=s-a01 | ts=2026-08-10T10:00:15 | tool_name=Grep | tool_category=search | is_sidechain=true | duration_ms=200 | input_bytes=56 | result_bytes=20 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=2 | byte_start=327 | byte_end=1091 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=3473f957e8dc3fdfff752ae616bac6b906f7cb6e2b533d08608c016796a14078 | result_sha256=1b6ddeb1bb545ae50b255ee9c124128b54187c00362cbac8ef59cabecf2b8d62 | result_source=transcript
+tool_call_id=toolu_s2 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=s-a01b | ts=2026-08-10T10:00:16 | tool_name=Read | tool_category=read | is_sidechain=true | duration_ms=200 | input_bytes=65 | result_bytes=59 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=4 | byte_start=1538 | byte_end=2314 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=d22ea3c5fe2c7eb57006ac96a9d5c80c8b41a40b34f19558f9d99316996898bf | result_sha256=f7d59c3b6b5bdd9a60c2c28199fbe9ef452de218e5991784a7cc5868cd0e13a9 | result_source=transcript
+tool_call_id=toolu_s2c | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=s-a01c | ts=2026-08-10T10:00:17 | tool_name=Bash | tool_category=exec | is_sidechain=true | duration_ms=200 | input_bytes=47 | result_bytes=18 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl | source_line=6 | byte_start=2750 | byte_end=3509 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=2126b7a1c7beb7d0207f7854787e493bec8bb6e046b12e8a90d901a358f5c841 | result_sha256=b17dfcd4a2798ce7f56d51b647dd14451fb2b9eb565b78c02c54a649ee1285b2 | result_source=transcript
+tool_call_id=toolu_s3 | session_id=3f1c0a52-0000-4000-8000-00000000000a | cycle_id=3f1c0a52-0000-4000-8000-00000000000a:p1 | event_uuid=s2-a01 | ts=2026-08-10T10:05:02 | tool_name=Agent | tool_category=agent | is_sidechain=true | duration_ms=4000 | input_bytes=76 | result_bytes=17 | is_error=false | is_denied=false | is_interrupted=false | retry_of=∅ | source_path=-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.jsonl | source_line=2 | byte_start=318 | byte_end=1106 | cwd=/home/dev/synthetic | exit_code=∅ | input_sha256=3ac99a7ba661486bbb17cdf231916506189492ccddc1072b5b9c691e19eb068f | result_sha256=bbf63fb0551259fc61a3ef4aa91f65e2c361ec1b4099952ef35c2608b7b78969 | result_source=transcript
+
+## manifest.json
+{
+  "config": {
+    "agent": "claude-code",
+    "denial_patterns_version": "1",
+    "idle_threshold_ms": 1800000,
+    "include_text": false,
+    "queue_wait_threshold_ms": 2000,
+    "tool_category_map_version": "3"
+  },
+  "coverage": {
+    "end": "2026-08-10T10:05:23.000Z",
+    "projects": [
+      "-home-dev-synthetic"
+    ],
+    "start": "2026-08-10T10:00:00.000Z"
+  },
+  "dataset": "grindstone",
+  "diagnostics": [
+    {
+      "count": 1,
+      "detail": "eof",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl:57",
+      "kind": "malformed_line",
+      "sessions": 1,
+      "severity": "warning"
+    },
+    {
+      "count": 1,
+      "detail": "eof",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-m1.meta.json:1",
+      "kind": "malformed_meta",
+      "sessions": 1,
+      "severity": "warning"
+    },
+    {
+      "count": 1,
+      "detail": "assistant.requestId",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl:71",
+      "kind": "missing_field",
+      "sessions": 1,
+      "severity": "warning"
+    },
+    {
+      "count": 1,
+      "detail": "<none>",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.jsonl:3",
+      "kind": "unknown_type",
+      "sessions": 1,
+      "severity": "warning"
+    },
+    {
+      "count": 1,
+      "detail": "summary",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl:1",
+      "kind": "unknown_type",
+      "sessions": 1,
+      "severity": "warning"
+    },
+    {
+      "count": 1,
+      "detail": "",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.meta.json:1",
+      "kind": "unresolved_spawn",
+      "sessions": 1,
+      "severity": "warning"
+    },
+    {
+      "count": 1,
+      "detail": "",
+      "first": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl:1",
+      "kind": "version_missing",
+      "sessions": 1,
+      "severity": "warning"
+    }
+  ],
+  "formats": {
+    "adapters": [
+      {
+        "id": "claude-code/2.1",
+        "verified_max": "2.1.322",
+        "verified_min": "2.1.245"
+      }
+    ],
+    "cli_versions": {
+      "2.1.300": {
+        "adapter": "claude-code/2.1",
+        "fit": "verified",
+        "sessions": 2,
+        "sessions_with_drift": 2
+      },
+      "2.1.301": {
+        "adapter": "claude-code/2.1",
+        "fit": "verified",
+        "sessions": 1,
+        "sessions_with_drift": 1
+      }
+    },
+    "sessions_by_fit": {
+      "unknown": 1,
+      "verified": 2
+    },
+    "sessions_without_version": 1
+  },
+  "incomplete_sessions": [],
+  "schema_version": "1.9.0",
+  "sources": [
+    {
+      "bytes": 40247,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a.jsonl",
+      "rows_emitted": 60,
+      "sha256": "1d406c88ba2579df21aee867e482b5f3f290dbda109167a7900976df90ca17bb",
+      "skipped_lines": 1
+    },
+    {
+      "bytes": 1007,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-0n1.jsonl",
+      "rows_emitted": 1,
+      "sha256": "f66d08d8492a0682d27d595201defee86ffac0bf01d2a4c3a33099b4f8ee679d",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 142,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-0n1.meta.json",
+      "rows_emitted": 0,
+      "sha256": "9d97474495b6eebd22b969351aa7a83e60f7012ae3d98c328433f02f10952433",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 4599,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.jsonl",
+      "rows_emitted": 7,
+      "sha256": "38872a4077ac09810797c4531ab99527f1dbea40b55ba2ef427c942d86dd6c09",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 126,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a1.meta.json",
+      "rows_emitted": 0,
+      "sha256": "e42767652919bb065aa31e25837ca2413100a5d31ed596defeda2b7f44ebe32f",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 2192,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.jsonl",
+      "rows_emitted": 3,
+      "sha256": "bb200014a6ca14ed4271b7c859fbe5e4665969d3dc97ba462cea60e0667f678d",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 135,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-a2.meta.json",
+      "rows_emitted": 0,
+      "sha256": "6efdc282f87f382ef9796ba36e306ee75235d166fcefea9e26bdf34049df8dfb",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 314,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-m1.jsonl",
+      "rows_emitted": 0,
+      "sha256": "5d49654c34446f6c4421f216d71149387b101e14f70af50756fb08c134240026",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 14,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-m1.meta.json",
+      "rows_emitted": 0,
+      "sha256": "564a43f2e373a258ea3fbab7449765454923afbde50fe3aa5e53601b23163717",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 996,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.jsonl",
+      "rows_emitted": 1,
+      "sha256": "4c614f4a828af374d8d446af0e48b0f114aa71fb4a9a83cd01a8b9022b3fbb38",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 96,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/agent-u1.meta.json",
+      "rows_emitted": 0,
+      "sha256": "6f032f4b6416d1b947b09d26ff10f4b9a7cf524c41538e3bf44844e7d87d51b2",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 1008,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/workflows/wf_test-0001/agent-w1.jsonl",
+      "rows_emitted": 1,
+      "sha256": "56bfc002a924e265e24a7ef72782809a823fb4b0904ea5ff232f938a5530e955",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 119,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/subagents/workflows/wf_test-0001/agent-w1.meta.json",
+      "rows_emitted": 0,
+      "sha256": "2823f50322cfdf2401a7414e3092eaa67f9ab3feed55f289fef95e4549b89c3c",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 3296,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000a/tool-results/b7kept01.txt",
+      "rows_emitted": 0,
+      "sha256": "4b13673ab418ac2dc23226bc13df649310ae6d2c1779c76c39ec6d8181a198a4",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 1138,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000b.jsonl",
+      "rows_emitted": 3,
+      "sha256": "3ae73c0df6f0b3bba133c78c907429ef80a22dea05b97376634f162be9da0bc0",
+      "skipped_lines": 0
+    },
+    {
+      "bytes": 73,
+      "complete": true,
+      "path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl",
+      "rows_emitted": 0,
+      "sha256": "31385d6901691a25e61b08a327c2d3f067bfea8cb95554be639fc1dc676254b4",
+      "skipped_lines": 0
+    }
+  ],
+  "tables": {
+    "api_calls": {
+      "files": 2,
+      "rows": 39
+    },
+    "cycles": {
+      "files": 2,
+      "rows": 4
+    },
+    "diagnostics": {
+      "files": 3,
+      "rows": 7
+    },
+    "file_reads": {
+      "files": 1,
+      "rows": 10
+    },
+    "file_touches": {
+      "files": 1,
+      "rows": 3
+    },
+    "sessions": {
+      "files": 2,
+      "rows": 2
+    },
+    "subagents": {
+      "files": 1,
+      "rows": 6
+    },
+    "tool_calls": {
+      "files": 1,
+      "rows": 28
+    }
+  },
+  "unknown_types": {
+    "<none>": 1,
+    "summary": 1
+  }
+}

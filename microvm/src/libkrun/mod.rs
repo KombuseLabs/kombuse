@@ -616,8 +616,10 @@ impl Prepared for LibkrunRun {
                 }
             },
         };
+        let mut egress_opened = false;
         let booted = match self.open_egress().await {
             Ok(egress) => {
+                egress_opened = egress.is_some();
                 let helpers = egress
                     .as_ref()
                     .and_then(microvm::egress::Egress::pid)
@@ -641,7 +643,12 @@ impl Prepared for LibkrunRun {
             }
             Err(reason) => Err(reason),
         };
-        let _ = std::fs::remove_file(self.dir.join(EGRESS_SOCKET));
+        if egress_opened {
+            // Only remove the socket this run actually opened: never unlink a
+            // pre-existing file when open_egress refused to take it over or
+            // when egress was not configured.
+            let _ = std::fs::remove_file(self.dir.join(EGRESS_SOCKET));
+        }
         // A run whose image or layers were not the pinned ones is a failed
         // launch whatever the guest did, and nothing of it is published.
         let verified = match &self.verifying {

@@ -59,6 +59,10 @@ pub fn main() {
 
 /// Steps 1 to 7; an error names the step.
 fn run() -> Result<(), String> {
+    // Give the kernel UTS nodename a resolvable local hostname instead of `(none)`
+    // so runtimes such as JVM/Log4j2 calling `InetAddress.getLocalHost()` resolve
+    // cleanly via `/etc/hosts` without throwing `UnknownHostException: (none)`.
+    set_hostname("localhost").map_err(|err| format!("set hostname: {err}"))?;
     mount(Some("devtmpfs"), "/dev", Some("devtmpfs"), 0, None)
         .or_else(|err| {
             if err.raw_os_error() == Some(libc::EBUSY) {
@@ -212,6 +216,20 @@ fn run() -> Result<(), String> {
         fs::remove_file(&ptmx).map_err(|e| e.to_string())?;
     }
     std::os::unix::fs::symlink("pts/ptmx", &ptmx).map_err(|e| e.to_string())?;
+    // Standard POSIX /dev/fd symlinks enable bash process substitution (`<(...)`)
+    // and `/dev/stdin|stdout|stderr` redirections inside minimal devtmpfs guests.
+    for (link, target) in [
+        ("/dev/fd", "/proc/self/fd"),
+        ("/dev/stdin", "/proc/self/fd/0"),
+        ("/dev/stdout", "/proc/self/fd/1"),
+        ("/dev/stderr", "/proc/self/fd/2"),
+    ] {
+        let dest = inside(link);
+        if fs::symlink_metadata(&dest).is_err() {
+            std::os::unix::fs::symlink(target, &dest)
+                .map_err(|e| format!("symlink {dest} -> {target}: {e}"))?;
+        }
+    }
 
     if !job.ports.is_empty() || !job.incoming.is_empty() {
         loopback_up().map_err(|err| format!("bring lo up: {err}"))?;
@@ -741,6 +759,19 @@ fn mount(
         mounted.push(target.to_string_lossy().into_owned());
     }
     Ok(())
+}
+
+/// sethostname(2); sets the guest UTS nodename during PID 1 bootstrap.
+fn set_hostname(name: &str) -> io::Result<()> {
+    if name.is_empty() || name.len() > 64 || name.as_bytes().contains(&0) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "invalid hostname",
+        ));
+    }
+    // SAFETY: `name.as_ptr()` is valid for `name.len()` readable bytes.
+    let result = unsafe { libc::sethostname(name.as_ptr().cast(), name.len()) };
+    check(result)
 }
 
 /// A system call's result as an `io::Result`.

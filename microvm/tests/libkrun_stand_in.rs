@@ -209,3 +209,26 @@ async fn hashed_while_booting_a_pinned_image_runs_as_when_hashed_before() {
     assert_eq!(r.outcome, Outcome::GuestFailed, "{r:?}");
     assert_eq!((r.outcome, &r.pins), (before.outcome, &before.pins));
 }
+
+#[tokio::test]
+async fn failed_egress_open_does_not_remove_preexisting_egress_socket_file() {
+    let (_temp, dir) = tempdir();
+    let run_dir = dir.join("run");
+    let backend = stand_in(&dir, "exit 0\n");
+    let mut s = spec(&dir);
+    s.ways_out.egress = Some(microvm::spec::Egress {
+        allow: vec!["example.com:443".into()],
+        learn: false,
+    });
+    let prepared = prepare(&backend, s, &run_dir).await.unwrap();
+    // Pre-place an egress.sock file that open_egress refuses to take over.
+    let sentinel = run_dir.join("egress.sock");
+    std::fs::write(&sentinel, b"do-not-delete").unwrap();
+    let r = prepared.run(std::future::pending()).await.unwrap();
+    assert_eq!(r.outcome, Outcome::LaunchFailed, "{r:?}");
+    assert!(
+        sentinel.exists(),
+        "run_control removed a pre-existing egress.sock it did not open"
+    );
+    assert_eq!(std::fs::read(&sentinel).unwrap(), b"do-not-delete");
+}

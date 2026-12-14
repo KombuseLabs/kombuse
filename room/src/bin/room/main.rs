@@ -35,13 +35,19 @@ enum Command {
         #[arg(long)]
         revision: u64,
     },
-    /// Clone a public GitHub repository in a microVM into a new directory (room-clone/1) and print its record
+    /// Clone one or more public HTTPS Git repositories in a microVM into a new directory (room-clone/1 or room-clone/2) and print the record
     Clone {
-        /// https://github.com/<owner>/<name>
-        url: String,
-        /// The branch, tag or commit; without it the default branch
+        /// https://<host>/<owner>/<name> (optional when --repo is passed)
+        url: Option<String>,
+        /// The branch, tag or commit (single URL only); without it the default branch
         #[arg(long = "ref", value_name = "REF")]
         reference: Option<String>,
+        /// Repository spec `<URL>[@<REF>][=<DIR>]`; may be given several times
+        #[arg(long = "repo", value_name = "SPEC")]
+        repos: Vec<String>,
+        /// Extra public HTTPS egress host:port allowlist entry; may be given several times
+        #[arg(long = "allow-host", value_name = "HOST:PORT")]
+        allow_hosts: Vec<String>,
         /// The runtime configuration whose backend runs the clone (the service's runtime_config)
         #[arg(long)]
         runtime_config: PathBuf,
@@ -132,6 +138,26 @@ impl Host for Room {
             Ok(())
         })
     }
+    fn prepare_with_origins<'a>(
+        &'a self,
+        definition: room::definition::Resolved,
+        project: &'a Path,
+        origin: Option<&'a room::import::Origin>,
+        origins: &'a [room::import::Origin],
+        config: Config,
+        directory: &'a Path,
+        with: &'a [String],
+    ) -> HostFuture<'a, ()> {
+        Box::pin(async move {
+            anyhow::ensure!(with.is_empty(), "this host adds nothing to a preparation");
+            let access = Access(AccessRuntime::read(&RoomFields::of(&config)?.access)?);
+            room::prepare::prepare_with_origins(
+                definition, project, origin, origins, config, &access, directory,
+            )
+            .await?;
+            Ok(())
+        })
+    }
     fn start<'a>(
         &'a self,
         directory: &'a Path,
@@ -192,19 +218,44 @@ fn run(cli: Cli) -> Result<()> {
         Command::Clone {
             url,
             reference,
+            repos,
+            allow_hosts,
             runtime_config,
             images,
             output,
         } => {
-            let request = room::clone::Request::new(&url, reference.as_deref())?;
+            let mut specs = Vec::new();
+            if let Some(url) = url {
+                let repository = room::clone::Repository::parse(&url)?;
+                if let Some(r) = reference.as_deref() {
+                    room::clone::check_reference(r)?;
+                }
+                specs.push(room::clone::RepoSpec {
+                    repository,
+                    reference,
+                    path: None,
+                });
+            } else if reference.is_some() {
+                bail!("--ref applies only to a positional <URL>; use @<ref> in --repo");
+            }
+            for raw in &repos {
+                specs.push(room::clone::parse_repo_spec(raw)?);
+            }
+            let request = room::clone::MultiRequest::new(specs, &allow_hosts)?;
             let config: Config =
                 serde_json::from_value(room::rpc::read_private(&runtime_config, 1024 * 1024)?)?;
-            let clone = runtime.block_on(async {
+            let cloned = runtime.block_on(async {
                 let backend = config.runtime.setup.backend(config.runtime.backend).await?;
                 let mksquashfs = config.runtime.setup.mksquashfs_program();
-                room::clone::clone_with(&backend, &mksquashfs, &images, &request, &output).await
+                room::clone::clone_multi_with(&backend, &mksquashfs, &images, &request, &output)
+                    .await
             })?;
-            println!("{}", serde_json::to_string_pretty(&clone.record)?);
+            if cloned.is_single_root() {
+                let raw = std::fs::read_to_string(cloned.directory.join(room::clone::RECORD))?;
+                print!("{raw}");
+            } else {
+                println!("{}", serde_json::to_string_pretty(&cloned.record)?);
+            }
             Ok(())
         }
         Command::Connect {

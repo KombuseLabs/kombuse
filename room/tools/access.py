@@ -92,10 +92,14 @@ git ripgrep curl openssh-server openssh-client
 """.split()
 
 # The guest files of the access layer, by guest path: sshd, the shell tools a
-# session and an editor's remote side expect, and git.
+# session and an editor's remote side expect, and git (including its exec-path
+# multicall binaries under /usr/lib/git-core so /usr/bin/git never invokes a
+# mismatched base-image git-core binary on fetch/maintenance).
 TOOLS = """
 /bin/bash /bin/sh /bin/tar /bin/gzip
-/usr/bin/git /usr/bin/git-upload-pack /usr/bin/git-receive-pack /usr/bin/rg
+/usr/bin/git /usr/bin/git-upload-pack /usr/bin/git-receive-pack
+/usr/lib/git-core/git /usr/lib/git-core/git-upload-pack /usr/lib/git-core/git-receive-pack
+/usr/bin/rg
 /usr/bin/env /usr/bin/cat /usr/bin/mkdir /usr/bin/rm /usr/bin/cp /usr/bin/mv
 /usr/bin/chmod /usr/bin/stat /usr/bin/head /usr/bin/tail /usr/bin/wc
 /usr/bin/sort /usr/bin/cut /usr/bin/sleep /usr/bin/timeout /usr/bin/mktemp

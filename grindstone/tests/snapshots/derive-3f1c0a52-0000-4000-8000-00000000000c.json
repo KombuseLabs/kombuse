@@ -1,0 +1,47 @@
+{
+  "session_id": "3f1c0a52-0000-4000-8000-00000000000c",
+  "project": "-home-dev-synthetic",
+  "session": null,
+  "cycles": [],
+  "api_calls": [],
+  "tool_calls": [],
+  "file_touches": [],
+  "file_reads": [],
+  "texts": [],
+  "tool_inputs": [],
+  "subagents": [],
+  "diagnostics": [
+    {
+      "session_id": "3f1c0a52-0000-4000-8000-00000000000c",
+      "kind": "unknown_type",
+      "detail": "summary",
+      "count": 1,
+      "source_path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl",
+      "source_line": 1,
+      "byte_start": 0,
+      "byte_end": 73,
+      "severity": "warning"
+    },
+    {
+      "session_id": "3f1c0a52-0000-4000-8000-00000000000c",
+      "kind": "version_missing",
+      "detail": "",
+      "count": 1,
+      "source_path": "-home-dev-synthetic/3f1c0a52-0000-4000-8000-00000000000c.jsonl",
+      "source_line": 1,
+      "byte_start": 0,
+      "byte_end": 73,
+      "severity": "warning"
+    }
+  ],
+  "format": {
+    "adapter": "claude-code/2.1",
+    "fit": "unknown",
+    "cli_versions": []
+  },
+  "skipped_lines": 0,
+  "unknown_types": {
+    "summary": 1
+  },
+  "sub_stats": []
+}

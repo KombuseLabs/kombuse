@@ -1,0 +1,5 @@
+Command exited with code 0.
+
+Command output:
+pub fn retry() {}
+// full persisted output

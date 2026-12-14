@@ -161,6 +161,28 @@ pub trait Host: Send + Sync {
             Box::pin(async { anyhow::bail!("this host adds nothing to a preparation") })
         }
     }
+    /// Prepare one copy with either a single `origin` or multi-repository
+    /// `origins` plus optional `with` offers; the default delegates to
+    /// [`Host::prepare_with`] when `origins` is empty.
+    #[allow(clippy::too_many_arguments)]
+    fn prepare_with_origins<'a>(
+        &'a self,
+        definition: Resolved,
+        project: &'a Path,
+        origin: Option<&'a room::import::Origin>,
+        origins: &'a [room::import::Origin],
+        config: room::prepare::Config,
+        directory: &'a Path,
+        with: &'a [String],
+    ) -> HostFuture<'a, ()> {
+        if origins.is_empty() {
+            self.prepare_with(definition, project, origin, config, directory, with)
+        } else {
+            Box::pin(async {
+                anyhow::bail!("this host does not support multi-repository preparation")
+            })
+        }
+    }
     /// Give the stopped or never started copy in `directory` new layers
     /// from the host as it is now (`room::prepare::relayer` with the host's
     /// caller, under `request_id`): `prepared` is the copy's record,
@@ -245,13 +267,27 @@ struct State {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     clones: BTreeMap<String, Clone>,
 }
-/// One clone of a repository into the registry, which becomes a project.
+/// One requested repository entry for a multi-repository `source.clone`.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CloneRepo {
+    url: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reference: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    path: Option<String>,
+}
+/// One clone of one or more repositories into the registry, which becomes a project.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Clone {
     url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     reference: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    repos: Vec<CloneRepo>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    allow_hosts: Vec<String>,
     created_ms: u64,
     /// `cloning`, `ready` or `failed`.
     state: String,
@@ -259,6 +295,8 @@ struct Clone {
     project_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     commit: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    origins: Vec<room::import::Origin>,
     /// The definition chosen for the new project, and why (`room::definition::Choice`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     choice: Option<Value>,
@@ -267,7 +305,14 @@ struct Clone {
 }
 impl Clone {
     fn record(&self, clone_id: &str) -> Value {
-        json!({"clone_id":clone_id,"url":self.url,"reference":self.reference,"created_ms":self.created_ms,"state":self.state,"project_id":self.project_id,"commit":self.commit,"choice":self.choice,"error":self.error})
+        let mut out = json!({"clone_id":clone_id,"url":self.url,"reference":self.reference,"created_ms":self.created_ms,"state":self.state,"project_id":self.project_id,"commit":self.commit,"choice":self.choice,"error":self.error});
+        if !self.repos.is_empty() {
+            out["repos"] = serde_json::to_value(&self.repos).unwrap_or(Value::Null);
+        }
+        if !self.origins.is_empty() {
+            out["origins"] = serde_json::to_value(&self.origins).unwrap_or(Value::Null);
+        }
+        out
     }
 }
 /// One capture of a stopped workspace's head into the baseline store.
@@ -345,6 +390,11 @@ struct Job {
     action: String,
     request_id: String,
     runtime_revision: Option<u64>,
+    /// Process-local captured definition of a `prepare` job: restarts never
+    /// resume in-flight preparations, so this is omitted from the strict
+    /// canonical registry encoding (which rejects floats in unapplied
+    /// `customizations` namespaces).
+    #[serde(default, skip_serializing)]
     definition: Option<Resolved>,
     /// What the host adds to a preparation ([`Host::prepare_with`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -519,13 +569,26 @@ impl Store {
         self.config.registry.join("clones").join(clone_id)
     }
     /// Record how a clone ended. A finished clone becomes a selected project
-    /// with its origin, and its chosen definition becomes the project's
+    /// with its origin(s), and its chosen definition becomes the project's
     /// selection, which the user may change.
-    fn clone_done(&mut self, clone_id: &str, outcome: Result<room::clone::Clone>) -> Result<()> {
+    fn clone_done(
+        &mut self,
+        clone_id: &str,
+        outcome: Result<room::clone::MultiClone>,
+    ) -> Result<()> {
         let outcome = outcome.and_then(|clone| {
             ensure!(self.state.projects.len() < 100, "project limit reached");
             let mut source = room::import::Source::register(&clone.tree(), "project")?;
-            source.origin = Some(clone.record.origin.clone());
+            let origins = clone.origins();
+            let first_commit = origins
+                .first()
+                .map(|o| o.commit.clone())
+                .context("finished clone has no repository origin")?;
+            if clone.is_single_root() {
+                source.origin = origins.first().cloned();
+            } else {
+                source.origins = origins.clone();
+            }
             let key = digest(&serde_json::to_value(&source)?)?;
             self.state.projects.insert(key.clone(), source);
             self.state.selected_project = Some(key.clone());
@@ -544,7 +607,12 @@ impl Store {
                     },
                 );
             }
-            Ok((key, clone.record.origin.commit, choice))
+            let recorded_origins = if clone.is_single_root() {
+                Vec::new()
+            } else {
+                origins
+            };
+            Ok((key, first_commit, recorded_origins, choice))
         });
         let c = self
             .state
@@ -552,10 +620,11 @@ impl Store {
             .get_mut(clone_id)
             .context("clone record missing")?;
         match outcome {
-            Ok((key, commit, choice)) => {
+            Ok((key, commit, origins, choice)) => {
                 c.state = "ready".into();
                 c.project_id = Some(key);
                 c.commit = Some(commit);
+                c.origins = origins;
                 c.choice = Some(match choice {
                     Ok(choice) => serde_json::to_value(choice)?,
                     Err(diagnostic) => json!({"error":diagnostic}),
@@ -846,17 +915,105 @@ impl Store {
             }
             "source.clone" => {
                 let obj = p.as_object().context("expected object parameters")?;
-                ensure!(
-                    obj.contains_key("url")
-                        && obj.keys().all(|k| matches!(k.as_str(), "url" | "ref")),
-                    "source.clone takes url and an optional ref"
-                );
-                let reference = match p.get("ref") {
-                    None | Some(Value::Null) => None,
-                    Some(Value::String(s)) => Some(s.as_str()),
-                    _ => anyhow::bail!("ref must be a string"),
+                let parse_allow_hosts = |p: &Value| -> Result<Vec<String>> {
+                    match p.get("allow_hosts") {
+                        None | Some(Value::Null) => Ok(Vec::new()),
+                        Some(Value::Array(items)) => items
+                            .iter()
+                            .map(|v| {
+                                v.as_str()
+                                    .map(str::to_owned)
+                                    .context("allow_hosts entries must be strings")
+                            })
+                            .collect(),
+                        _ => anyhow::bail!("allow_hosts must be an array of strings"),
+                    }
                 };
-                let request = room::clone::Request::new(text(p, "url")?, reference)?;
+                let (url, reference, repos, allow_hosts) = if obj.contains_key("repos") {
+                    ensure!(
+                        !obj.contains_key("url")
+                            && obj
+                                .keys()
+                                .all(|k| matches!(k.as_str(), "repos" | "allow_hosts")),
+                        "source.clone with repos takes repos and optional allow_hosts"
+                    );
+                    let allow_hosts = parse_allow_hosts(p)?;
+                    let arr = p
+                        .get("repos")
+                        .and_then(Value::as_array)
+                        .context("repos must be an array")?;
+                    let mut specs = Vec::with_capacity(arr.len());
+                    for item in arr {
+                        let entry = item
+                            .as_object()
+                            .context("each repos entry must be an object")?;
+                        ensure!(
+                            entry.contains_key("url")
+                                && entry
+                                    .keys()
+                                    .all(|k| matches!(k.as_str(), "url" | "ref" | "path")),
+                            "each repos entry takes url and optional ref and path"
+                        );
+                        let repo_url = text(item, "url")?;
+                        let repo_ref = match item.get("ref") {
+                            None | Some(Value::Null) => None,
+                            Some(Value::String(s)) => Some(s.clone()),
+                            _ => anyhow::bail!("ref must be a string"),
+                        };
+                        let repo_path = match item.get("path") {
+                            None | Some(Value::Null) => None,
+                            Some(Value::String(s)) => Some(s.clone()),
+                            _ => anyhow::bail!("path must be a string"),
+                        };
+                        specs.push(room::clone::RepoSpec {
+                            repository: room::clone::Repository::parse(repo_url)?,
+                            reference: repo_ref,
+                            path: repo_path,
+                        });
+                    }
+                    let req = room::clone::MultiRequest::new(specs, &allow_hosts)?;
+                    let first = &req.repos[0];
+                    let saved_repos = if req.is_single_root() {
+                        Vec::new()
+                    } else {
+                        req.repos
+                            .iter()
+                            .map(|r| CloneRepo {
+                                url: r.repository.url(),
+                                reference: r.reference.clone(),
+                                path: r.path.clone(),
+                            })
+                            .collect()
+                    };
+                    (
+                        first.repository.url(),
+                        first.reference.clone(),
+                        saved_repos,
+                        req.allow_hosts,
+                    )
+                } else {
+                    ensure!(
+                        obj.contains_key("url")
+                            && obj
+                                .keys()
+                                .all(|k| matches!(k.as_str(), "url" | "ref" | "allow_hosts")),
+                        "source.clone takes url and optional ref/allow_hosts, or repos"
+                    );
+                    let reference = match p.get("ref") {
+                        None | Some(Value::Null) => None,
+                        Some(Value::String(s)) => Some(s.as_str()),
+                        _ => anyhow::bail!("ref must be a string"),
+                    };
+                    let allow_hosts = parse_allow_hosts(p)?;
+                    let request = room::clone::Request::new(text(p, "url")?, reference)?
+                        .with_allow_hosts(&allow_hosts)?;
+                    (
+                        request.repository.url(),
+                        request.reference,
+                        Vec::new(),
+                        request.allow_hosts,
+                    )
+                };
                 ensure!(
                     !self.state.clones.values().any(|c| c.state == "cloning"),
                     "another clone is pending"
@@ -867,14 +1024,17 @@ impl Store {
                 self.state.clones.insert(
                     key.clone(),
                     Clone {
-                        url: request.repository.url(),
-                        reference: request.reference,
+                        url,
+                        reference,
+                        repos,
+                        allow_hosts,
                         created_ms: std::time::SystemTime::now()
                             .duration_since(std::time::UNIX_EPOCH)?
                             .as_millis() as u64,
                         state: "cloning".into(),
                         project_id: None,
                         commit: None,
+                        origins: Vec::new(),
                         choice: None,
                         error: None,
                     },
@@ -1340,6 +1500,9 @@ fn remove_workspace_data(root: &Path) -> Result<()> {
 struct Service {
     store: Mutex<Store>,
     running: Mutex<BTreeSet<String>>,
+    /// Serializes `catalog.save` across its unlocked network download so
+    /// overlapping identical replays wait for and receive the recorded receipt.
+    catalog_save: Mutex<()>,
     runtime: tokio::runtime::Handle,
     host: Box<dyn Host>,
 }
@@ -1545,7 +1708,30 @@ impl Service {
             let destination = store.clone_root(&id);
             let images = store.config.registry.join("images");
             let runtime = store.runtime.runtime.clone();
-            let request = room::clone::Request::new(&c.url, c.reference.as_deref());
+            let request = if c.repos.is_empty() {
+                room::clone::Repository::parse(&c.url).and_then(|repository| {
+                    room::clone::MultiRequest::new(
+                        vec![room::clone::RepoSpec {
+                            repository,
+                            reference: c.reference.clone(),
+                            path: None,
+                        }],
+                        &c.allow_hosts,
+                    )
+                })
+            } else {
+                c.repos
+                    .iter()
+                    .map(|r| {
+                        Ok(room::clone::RepoSpec {
+                            repository: room::clone::Repository::parse(&r.url)?,
+                            reference: r.reference.clone(),
+                            path: r.path.clone(),
+                        })
+                    })
+                    .collect::<Result<Vec<_>>>()
+                    .and_then(|specs| room::clone::MultiRequest::new(specs, &c.allow_hosts))
+            };
             std::thread::spawn(move || {
                 let outcome = service.runtime.block_on(async {
                     let request = request?;
@@ -1554,8 +1740,14 @@ impl Service {
                         private_dir(parent)?;
                     }
                     let mksquashfs = runtime.setup.mksquashfs_program();
-                    room::clone::clone_with(&backend, &mksquashfs, &images, &request, &destination)
-                        .await
+                    room::clone::clone_multi_with(
+                        &backend,
+                        &mksquashfs,
+                        &images,
+                        &request,
+                        &destination,
+                    )
+                    .await
                 });
                 let mut store = service.store.lock().unwrap();
                 // Fail closed on durable completion failure: never accept more operations.
@@ -1586,12 +1778,13 @@ impl Service {
                             source.open()?;
                             service
                                 .host
-                                .prepare_with(
+                                .prepare_with_origins(
                                     job.definition
                                         .clone()
                                         .context("missing captured definition")?,
                                     &source.path,
                                     source.origin.as_ref(),
+                                    &source.origins,
                                     config,
                                     &root,
                                     &job.with,
@@ -1740,12 +1933,19 @@ pub fn serve(config: Config, runtime: tokio::runtime::Handle, host: Box<dyn Host
     let service = Arc::new(Service {
         store: Mutex::new(store),
         running: Mutex::new(BTreeSet::new()),
+        catalog_save: Mutex::new(()),
         runtime,
         host,
     });
     service.recover_relayers()?;
     service.describe_all()?;
     let clients = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    struct Active(Arc<std::sync::atomic::AtomicUsize>);
+    impl Drop for Active {
+        fn drop(&mut self) {
+            self.0.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+        }
+    }
     loop {
         service.jobs();
         match listener.accept() {
@@ -1756,10 +1956,10 @@ pub fn serve(config: Config, runtime: tokio::runtime::Handle, host: Box<dyn Host
                 }
                 clients.fetch_add(1, Ordering::SeqCst);
                 let service = Arc::clone(&service);
-                let clients = Arc::clone(&clients);
+                let active = Active(Arc::clone(&clients));
                 std::thread::spawn(move || {
+                    let _active = active;
                     let _ = connection(stream, &service);
-                    clients.fetch_sub(1, Ordering::SeqCst);
                 });
             }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -1773,15 +1973,43 @@ pub fn serve(config: Config, runtime: tokio::runtime::Handle, host: Box<dyn Host
 fn parse_request(frame: Value) -> std::io::Result<rpc::Request> {
     rpc::request_for(frame.clone(), FORMAT).or_else(|_| rpc::request_for(frame, LEGACY_FORMAT))
 }
+/// Whole-frame read budget for one incoming control request.
+const FRAME_BUDGET: Duration = Duration::from_secs(5);
+/// Stream adapter enforcing one cumulative deadline across every `read(2)` of a
+/// frame, so a trickling peer cannot hold a connection slot indefinitely.
+struct Deadline<'a> {
+    stream: &'a UnixStream,
+    end: std::time::Instant,
+}
+impl std::io::Read for Deadline<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self
+            .end
+            .checked_duration_since(std::time::Instant::now())
+            .filter(|left| !left.is_zero())
+            .ok_or_else(|| {
+                std::io::Error::new(
+                    std::io::ErrorKind::TimedOut,
+                    "request frame exceeded deadline",
+                )
+            })?;
+        self.stream.set_read_timeout(Some(left))?;
+        let mut stream = self.stream;
+        std::io::Read::read(&mut stream, buf)
+    }
+}
 fn connection(mut stream: UnixStream, service: &Service) -> Result<()> {
     // The listener does not block, and on macOS a connection takes that
     // from its listener (on Linux it never does): without this the read
     // below would not wait for a request that is still on its way.
     stream.set_nonblocking(false)?;
     rpc::peer(&stream)?;
-    stream.set_read_timeout(Some(Duration::from_secs(5)))?;
     stream.set_write_timeout(Some(Duration::from_secs(20)))?;
-    let r = parse_request(rpc::read_frame(&mut stream)?)?;
+    let frame = rpc::read_frame(&mut Deadline {
+        stream: &stream,
+        end: std::time::Instant::now() + FRAME_BUDGET,
+    })?;
+    let r = parse_request(frame)?;
     let outcome = service.handle_request(&r);
     let response = match outcome {
         Ok(result) => {
@@ -1867,6 +2095,7 @@ impl Service {
                 Ok(serde_json::to_value(pkg)?)
             }
             "catalog.save" => {
+                let _saving = self.catalog_save.lock().unwrap_or_else(|e| e.into_inner());
                 let obj = r.params.as_object().context("expected object")?;
                 for key in obj.keys() {
                     ensure!(
@@ -1902,6 +2131,9 @@ impl Service {
                         return Ok(result.clone());
                     }
                     ensure!(store.state.receipts.len() < 10000, "request journal full");
+                    if let Some(pid) = project_id.as_deref() {
+                        ensure!(store.state.projects.contains_key(pid), "unknown project");
+                    }
                     let url = store
                         .effective_catalog_url()
                         .context("Catalog URL is not configured")?;
@@ -1955,7 +2187,11 @@ impl Service {
                 let mut result = serde_json::to_value(&receipt)?;
                 result["reference"] = Value::String(scoped_ref.clone());
                 let mut store = self.store.lock().unwrap();
-                if let Some(pid) = project_id.as_deref()
+                // Re-check project registration in case source.unregister ran
+                // while the catalog files were downloading.
+                if let Some(pid) = project_id
+                    .as_deref()
+                    .filter(|pid| store.state.projects.contains_key(*pid))
                     && let Ok(def_id) = id(pid, &scoped_ref)
                 {
                     result["definition_id"] = Value::String(def_id.clone());
@@ -2721,6 +2957,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(s),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(Describes),
         };
@@ -2780,6 +3017,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(s),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(tests::Unused),
         };
@@ -2804,6 +3042,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(s),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(tests::Unused),
         };
@@ -2832,6 +3071,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(s),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(tests::Unused),
         };
@@ -2856,6 +3096,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(Store::open(config).unwrap()),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(tests::Unused),
         };
@@ -2912,6 +3153,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(Store::open(config).unwrap()),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(tests::Unused),
         };
@@ -2984,6 +3226,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(s),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(Granted(seen.clone())),
         };
@@ -3213,6 +3456,7 @@ mod tests {
         let service = Service {
             store: Mutex::new(s),
             running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
             runtime: tokio::runtime::Handle::current(),
             host: Box::new(tests::Unused),
         };
@@ -3249,24 +3493,27 @@ mod tests {
         );
         assert_eq!(s.dispatch(&d).unwrap()["deleted"], true);
     }
-    /// A finished clone's directory as `room::clone` leaves it.
-    fn finished_clone(dir: &Path) -> room::clone::Clone {
+    /// A finished single-repository clone's directory as `room::clone` leaves it.
+    fn finished_clone(dir: &Path) -> room::clone::MultiClone {
         let tree = dir.join("tree");
         fs::create_dir_all(tree.join(".git")).unwrap();
         fs::write(tree.join(".git/HEAD"), "1111\n").unwrap();
         fs::write(tree.join("README.md"), "hello\n").unwrap();
-        room::clone::Clone {
+        room::clone::MultiClone {
             directory: dir.to_owned(),
-            record: room::clone::Record {
-                format: room::clone::FORMAT.into(),
-                origin: room::import::Origin {
-                    url: "https://github.com/owner/name.git".into(),
-                    reference: None,
-                    commit: "1".repeat(40),
-                    tree: "2".repeat(40),
-                },
+            record: room::clone::MultiRecord {
+                format: room::clone::MULTI_FORMAT.into(),
+                repos: vec![room::clone::RepoRecord {
+                    origin: room::import::Origin {
+                        path: None,
+                        url: "https://github.com/owner/name.git".into(),
+                        reference: None,
+                        commit: "1".repeat(40),
+                        tree: "2".repeat(40),
+                    },
+                    submodules: false,
+                }],
                 tree_sha256: microvm::tree::identify(&tree).unwrap().sha256,
-                submodules: false,
             },
         }
     }
@@ -3382,6 +3629,72 @@ mod tests {
         assert_eq!(s.state.projects.len(), projects);
     }
     #[test]
+    fn multi_provider_and_multi_repo_source_clone_records_origins() {
+        let (dir, mut s, _) = fixture();
+        let accepted = s
+            .dispatch(&request(
+                "source.clone",
+                json!({
+                    "repos": [
+                        {"url": "https://github.com/acme/api", "ref": "main"},
+                        {"url": "https://gitlab.com/acme/platform/web", "ref": "v2.0", "path": "frontend"}
+                    ],
+                    "allow_hosts": ["cdn.example.org:443"]
+                }),
+            ))
+            .unwrap();
+        let id = accepted["clone_id"].as_str().unwrap().to_owned();
+        let clone_dir = dir.path().join("multi-clone");
+        let tree = clone_dir.join("tree");
+        for sub in ["api", "frontend"] {
+            fs::create_dir_all(tree.join(sub).join(".git")).unwrap();
+            fs::write(tree.join(sub).join(".git/HEAD"), "1111\n").unwrap();
+            fs::write(tree.join(sub).join("README.md"), sub).unwrap();
+        }
+        let multi = room::clone::MultiClone {
+            directory: clone_dir,
+            record: room::clone::MultiRecord {
+                format: room::clone::MULTI_FORMAT.into(),
+                repos: vec![
+                    room::clone::RepoRecord {
+                        origin: room::import::Origin {
+                            path: Some("api".into()),
+                            url: "https://github.com/acme/api.git".into(),
+                            reference: Some("main".into()),
+                            commit: "1".repeat(40),
+                            tree: "2".repeat(40),
+                        },
+                        submodules: false,
+                    },
+                    room::clone::RepoRecord {
+                        origin: room::import::Origin {
+                            path: Some("frontend".into()),
+                            url: "https://gitlab.com/acme/platform/web.git".into(),
+                            reference: Some("v2.0".into()),
+                            commit: "3".repeat(40),
+                            tree: "4".repeat(40),
+                        },
+                        submodules: false,
+                    },
+                ],
+                tree_sha256: microvm::tree::identify(&tree).unwrap().sha256,
+            },
+        };
+        s.clone_done(&id, Ok(multi)).unwrap();
+        let c = &s.state.clones[&id];
+        assert_eq!(c.state, "ready");
+        assert_eq!(c.origins.len(), 2);
+        let project = c.project_id.clone().unwrap();
+        let source = &s.state.projects[&project];
+        assert!(source.origin.is_none());
+        assert_eq!(source.origins.len(), 2);
+        assert_eq!(source.origins[1].path.as_deref(), Some("frontend"));
+        assert_eq!(
+            source.origins[1].url,
+            "https://gitlab.com/acme/platform/web.git"
+        );
+    }
+    #[test]
     fn the_service_answers_a_request_over_its_private_socket() {
         let (_dir, store, _p) = fixture();
         let config = store.config.clone();
@@ -3427,5 +3740,83 @@ mod tests {
         let (_dir, mut s, _p) = fixture();
         let caps = s.dispatch(&legacy).unwrap();
         assert_eq!(caps["protocol"], LEGACY_FORMAT);
+    }
+    #[test]
+    fn job_definition_with_float_customization_does_not_wedge_store_save() {
+        let dir = tempfile::tempdir().unwrap();
+        let dev_dir = dir.path().join("env");
+        fs::create_dir_all(&dev_dir).unwrap();
+        fs::write(
+            dev_dir.join("devcontainer.json"),
+            format!(
+                r#"{{"image":"debian:bookworm@sha256:{}","customizations":{{"vscode":{{"settings":{{"editor.lineHeight":1.5}}}}}}}}"#,
+                "a".repeat(64)
+            ),
+        )
+        .unwrap();
+        let resolved = room::definition::Resolver::inspect_standalone(&dev_dir).unwrap();
+        let job = Job {
+            action: "prepare".into(),
+            request_id: "0".repeat(32),
+            runtime_revision: None,
+            definition: Some(resolved),
+            with: vec![],
+        };
+        let encoded = serde_json::to_value(&job).unwrap();
+        assert!(encoded.get("definition").is_none());
+        // Strict canonical encoder must succeed (no float leaked into registry JSON).
+        rpc::canonical(&encoded).unwrap();
+    }
+    #[test]
+    fn deadline_reader_bounds_cumulative_trickle_time() {
+        use std::io::Write as _;
+        let (mut writer, reader) = UnixStream::pair().unwrap();
+        let handle = std::thread::spawn(move || {
+            let mut framed = Deadline {
+                stream: &reader,
+                end: std::time::Instant::now() + Duration::from_millis(180),
+            };
+            rpc::read_frame(&mut framed)
+        });
+        // Declare a 10-byte frame, then trickle 1 byte every 50ms.
+        writer.write_all(&10u32.to_be_bytes()).unwrap();
+        for _ in 0..8 {
+            if writer.write_all(b"x").is_err() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let err = handle.join().unwrap().unwrap_err();
+        assert!(
+            matches!(
+                err.kind(),
+                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+            ),
+            "{err}"
+        );
+    }
+    #[tokio::test]
+    async fn catalog_save_rejects_unknown_project_id_for_global_scope() {
+        let (_dir, s, _p) = fixture();
+        let service = Service {
+            store: Mutex::new(s),
+            running: Mutex::new(BTreeSet::new()),
+            catalog_save: Mutex::new(()),
+            runtime: tokio::runtime::Handle::current(),
+            host: Box::new(tests::Unused),
+        };
+        let r = request(
+            "catalog.save",
+            json!({
+                "publisher": "kombuse",
+                "name": "rust",
+                "version": "1.0.0",
+                "scope": "global",
+                "target_id": "rust-dev",
+                "project_id": "nonexistent-project"
+            }),
+        );
+        let err = service.handle_request(&r).unwrap_err().to_string();
+        assert!(err.contains("unknown project"), "{err}");
     }
 }

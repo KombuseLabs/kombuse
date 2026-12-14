@@ -138,6 +138,7 @@ impl Recipe {
 /// ```
 pub fn check_recipe(text: &str) -> Result<(), String> {
     let mut stages: Vec<String> = Vec::new();
+    let mut saw_from = false;
     for line in logical_lines(text) {
         let words: Vec<&str> = line.split_whitespace().collect();
         let Some(keyword) = words.first() else {
@@ -160,17 +161,24 @@ pub fn check_recipe(text: &str) -> Result<(), String> {
             {
                 stages.push((*name).to_owned());
             }
-            stages.push(String::new());
+            saw_from = true;
         }
     }
-    if stages.is_empty() {
+    if !saw_from {
         return Err("the recipe has no FROM".to_owned());
     }
     let body = logical_lines(text)
         .collect::<Vec<_>>()
         .join("\n")
         .to_ascii_lowercase();
-    let installs = body.contains("apt-get") || body.split_whitespace().any(|word| word == "apt");
+    let shell_command = |cmd: &str| {
+        body.split(|c: char| {
+            c.is_whitespace() || matches!(c, ';' | '|' | '&' | '(' | ')' | '<' | '>' | '`')
+        })
+        .map(|tok| tok.trim_matches(|c| matches!(c, '"' | '\'')))
+        .any(|tok| tok == cmd || tok.rsplit('/').next() == Some(cmd))
+    };
+    let installs = body.contains("apt-get") || shell_command("apt");
     if installs {
         if !body.contains("snapshot.debian.org") {
             return Err("it installs Debian packages but not from snapshot.debian.org".to_owned());
@@ -179,11 +187,13 @@ pub fn check_recipe(text: &str) -> Result<(), String> {
             return Err("it reads deb.debian.org, which changes from day to day".to_owned());
         }
     }
-    let downloads = body.contains("curl ")
-        || body.contains("wget ")
-        || body
-            .lines()
-            .any(|line| line.trim_start().starts_with("add "));
+    let downloads = shell_command("curl")
+        || shell_command("wget")
+        || body.lines().any(|line| {
+            line.split_whitespace()
+                .next()
+                .is_some_and(|word| word == "add")
+        });
     if downloads && !body.contains("sha256sum") && !body.contains("--checksum=sha256:") {
         return Err("it downloads without checking a SHA-256".to_owned());
     }
@@ -688,6 +698,27 @@ mod tests {
             ))
             .is_ok()
         );
+        // Tab-separated and path-qualified downloads and empty FROM stages are refused.
+        assert!(
+            check_recipe(&format!(
+                "{from}RUN\tcurl\t-fsSLo /x https://example.com/x\n"
+            ))
+            .is_err()
+        );
+        assert!(
+            check_recipe(&format!("{from}RUN /usr/bin/wget\thttps://example.com/x\n")).is_err()
+        );
+        assert!(check_recipe(&format!("{from}ADD\thttps://example.com/x /x\n")).is_err());
+        assert!(
+            check_recipe(&format!(
+                "{from}ADD\t--checksum=sha256:{} https://example.com/x /x\n",
+                "c".repeat(64)
+            ))
+            .is_ok()
+        );
+        assert!(check_recipe(&format!("{from}FROM\n")).is_err());
+        // Substring matches inside package names do not falsely trigger the rule.
+        assert!(check_recipe(&format!("{from}RUN echo libcurl-dev\n")).is_ok());
     }
 
     #[test]

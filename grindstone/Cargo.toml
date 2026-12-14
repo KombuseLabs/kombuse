@@ -1,0 +1,53 @@
+[package]
+name = "kombuse-grindstone"
+version = "0.7.0"
+edition = "2021"
+description = "Turns Claude Code, Codex, Antigravity, and Kai session transcripts into a Parquet metrics dataset"
+license = "MIT"
+homepage = "https://kombuse.dev/products/kombuse"
+repository = "https://github.com/KombuseLabs/kombuse"
+readme = "README.md"
+keywords = ["claude-code", "codex", "parquet", "analytics", "agents"]
+categories = ["development-tools", "parser-implementations"]
+# The packaged crate (`cargo package`) is the library only: tests, fixtures
+# and tools stay in the repository. The binary is the crate in `cli/`
+# (`kombuse-grindstone-cli`), packaged on its own.
+include = ["/Cargo.toml", "/README.md", "/LICENSE", "/src/**/*.rs"]
+
+# Published as kombuse-grindstone (crates.io holds a foreign crate named
+# `grindstone`); the library keeps its name, `grindstone`.
+[lib]
+name = "grindstone"
+
+[features]
+# No default features: the library derives rows and record batches from bytes
+# the caller already holds, with serde, arrow, sha2 and chrono. The binary and
+# what it needs (clap, rayon, Parquet files, discovery) are in `cli/`.
+default = []
+# Read zstd-compressed transcripts (closed Codex rollouts are .jsonl.zst):
+# compressed bytes are recognized by the zstd frame magic and decompressed
+# before parsing. Without it they are reported as undecodable.
+zstd = ["dep:zstd"]
+# `fs`: read a Claude projects root or a Codex home from disk into
+# SessionOutputs in memory (`fs::derive_dir`, `fs::for_each_session`), named
+# by their paths relative to the root as `scan` names them. The only part of
+# the library that touches a file system.
+fs = []
+# Lossless event archives without CLI, scanning or DuckDB.
+event-parquet = ["dep:parquet"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# raw_value: tool inputs keep the JSON text the transcript holds
+serde_json = { version = "1", features = ["raw_value"] }
+# Keep the major in step with the arrow version duckdb-rs uses, so consumers can
+# hand these record batches to DuckDB without a conversion.
+arrow = { version = "58", default-features = false }
+sha2 = "0.10"
+chrono = "0.4"
+parquet = { version = "58", features = ["arrow"], optional = true }
+# the `zstd` feature
+zstd = { version = "0.13", default-features = false, optional = true }
+
+[package.metadata.docs.rs]
+all-features = true

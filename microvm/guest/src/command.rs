@@ -150,7 +150,9 @@ pub fn run_control(
             return Err(format!("the command, process {pid}, vanished"));
         }
         let now = Instant::now();
-        let signal = if started.elapsed() >= limit {
+        // A stop already told the command to end: its grace period, not the
+        // time limit, now decides when SIGKILL follows.
+        let signal = if stopping.is_none() && started.elapsed() >= limit {
             timed_out = true;
             Some(libc::SIGKILL)
         } else if stopping.is_some_and(|at| now.duration_since(at) >= crate::control::GRACE) {
@@ -406,5 +408,40 @@ mod tests {
         thread.join().unwrap();
         assert_eq!(status.ending, Ending::Stopped);
         assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn stop_grace_is_not_preempted_when_time_limit_expires_mid_shutdown() {
+        let temp = tempfile::tempdir().unwrap();
+        let d = temp.path();
+        let stop = crate::control::Stop::default();
+        let request = stop.clone();
+        let ready = d.join("ready");
+        let thread = std::thread::spawn(move || {
+            let until = Instant::now() + Duration::from_secs(5);
+            while !ready.exists() && Instant::now() < until {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            request.request();
+        });
+        // timeout_ms is shorter than the TERM handler's flush time, but stop
+        // arrives before the timeout so GRACE (not limit) must govern exit.
+        let status = run_control(
+            &job(
+                d,
+                &[
+                    "sh",
+                    "-c",
+                    "trap 'sleep 0.35; echo flushed > flushed; exit 0' TERM; touch ready; while :; do sleep 0.05; done",
+                ],
+                250,
+            ),
+            &layout(d),
+            &stop,
+        )
+        .unwrap();
+        thread.join().unwrap();
+        assert_eq!(status.ending, Ending::Stopped);
+        assert_eq!(fs::read_to_string(d.join("flushed")).unwrap(), "flushed\n");
     }
 }
